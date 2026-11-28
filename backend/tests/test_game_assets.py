@@ -1,5 +1,10 @@
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
+from app.core.config import settings
+from app.core.database import Base, get_db
 from app.core.versioning import (
     RUNE_TREE_ICON_PATHS,
     STAT_SHARD_ICON_PATHS,
@@ -11,6 +16,7 @@ from app.core.versioning import (
 )
 from app.engine.full_rune_page_engine import DEFAULT_SEASON16_RUNES, FullRunePageEngine
 from app.main import app
+from app.models.entities import Champion, PatchVersion
 
 
 def test_all_default_runes_trees_and_shards_resolve_verified_urls():
@@ -71,15 +77,71 @@ def test_full_rune_page_includes_official_icon_urls():
     assert all(sh["icon_url"].endswith(".png") for sh in page["stat_shards"])
 
 
-def test_champions_endpoint_includes_icon_and_splash_urls():
-    """GET /api/v1/champions attaches icon_url and splash_url for every champion."""
-    client = TestClient(app)
-    resp = client.get("/api/v1/champions?lang=en_US")
-    assert resp.status_code == 200
-    data = resp.json()
-    assert isinstance(data, list)
-    if data:
-        first = data[0]
-        assert first["icon_url"].startswith("https://ddragon.leagueoflegends.com/cdn/")
-        assert first["icon_url"].endswith(f"/img/champion/{first['key']}.png")
-        assert first["splash_url"] == build_champion_splash_url(first["key"])
+def test_champions_endpoint_includes_icon_and_splash_urls(monkeypatch):
+    """GET /api/v1/champions attaches icon_url and centered splash_url without external DB."""
+    monkeypatch.setattr(settings, "AUTO_SYNC_ENABLED", False)
+    monkeypatch.setattr("app.main.get_ddragon_localization", lambda *_args, **_kwargs: {})
+
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    TestingSession = sessionmaker(bind=engine)
+
+    db = TestingSession()
+    db.add_all(
+        [
+            PatchVersion(version="16.23.1", is_latest=True, sync_status="synced"),
+            Champion(
+                key="Ahri",
+                name="Ahri",
+                title="the Nine-Tailed Fox",
+                patch_version="16.23.1",
+                base_stats={"hp": 590},
+                abilities={},
+            ),
+            Champion(
+                key="Fiddlesticks",
+                name="Fiddlesticks",
+                title="the Ancient Fear",
+                patch_version="16.23.1",
+                base_stats={"hp": 650},
+                abilities={},
+            ),
+        ]
+    )
+    db.commit()
+    db.close()
+
+    def _override_db():
+        s = TestingSession()
+        try:
+            yield s
+        finally:
+            s.close()
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        with TestClient(app) as client:
+            resp = client.get("/api/v1/champions?lang=en_US")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert len(data) == 2
+        by_key = {row["key"]: row for row in data}
+        assert (
+            by_key["Ahri"]["icon_url"]
+            == "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/Ahri.png"
+        )
+        assert (
+            by_key["Ahri"]["splash_url"]
+            == "https://ddragon.leagueoflegends.com/cdn/img/champion/centered/Ahri_0.jpg"
+        )
+        assert (
+            by_key["Fiddlesticks"]["splash_url"]
+            == "https://ddragon.leagueoflegends.com/cdn/img/champion/centered/FiddleSticks_0.jpg"
+        )
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
