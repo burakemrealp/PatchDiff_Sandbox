@@ -1,11 +1,13 @@
-import { CloudDownload, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { CloudDownload, Loader2, RefreshCw } from 'lucide-react';
 import type {
   AutoChampionDiffEntry,
   AutoItemDiffEntry,
   AutoRuneDiffEntry,
   LatestPatchInfo,
 } from '../types/api';
+import { ChampionAvatar, RuneEmblem } from './GameAssets';
 import { ItemIcon } from './ItemIcon';
+import { resolveRuneIconUrl } from '../utils/riotAssets';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface AutoPatchPanelProps {
@@ -39,7 +41,7 @@ export function AutoPatchPanel({
     dir === 'BUFF' ? t.dirBuff : dir === 'NERF' ? t.dirNerf : t.dirAdjustment;
 
   return (
-    <section className="rounded-xl bg-slate-900 border border-slate-800 p-3.5 sm:p-5 space-y-4">
+    <section className="clean-card rounded-2xl p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <CloudDownload className="w-5 h-5 text-cyan-400" />
@@ -88,8 +90,7 @@ export function AutoPatchPanel({
 
       {changedChampions.length > 0 ? (
         <div className="space-y-2">
-          <div className="text-xs font-semibold uppercase text-slate-400 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="text-xs font-semibold uppercase text-slate-400">
             {t.detectedChampChangesHeading} ({changedChampions.length})
           </div>
           <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-2 pb-1 sm:pb-0">
@@ -107,12 +108,21 @@ export function AutoPatchPanel({
                   key={entry.entity_key}
                   type="button"
                   onClick={() => onSelectChampion(entry.entity_key)}
-                  className={`shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                  className={`shrink-0 inline-flex items-center gap-2 ps-1.5 pe-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                     active
-                      ? 'bg-cyan-500/20 border-cyan-500/60 text-white'
-                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'border-amber-500 bg-amber-500/10 text-slate-100'
+                      : 'clean-soft text-slate-300 hover:border-amber-500/50'
                   }`}
                 >
+                  <ChampionAvatar
+                    championKey={entry.entity_key}
+                    name={entry.entity_name}
+                    ddragonVersion={latestPatch?.version}
+                    iconUrl={entry.icon_url}
+                    size="sm"
+                    shape="circle"
+                    active={active}
+                  />
                   <span>{entry.entity_name}</span>
                   <span className={`text-[10px] font-mono ${badgeStyle}`}>
                     {dirLabel(entry.direction)}
@@ -170,9 +180,16 @@ export function AutoPatchPanel({
             {changedRunes.map((rn) => (
               <div
                 key={rn.entity_key}
-                className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl clean-soft text-xs"
               >
-                <span className="font-medium text-slate-200">{rn.entity_name}</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <RuneEmblem
+                    name={rn.entity_name}
+                    iconUrl={resolveRuneIconUrl(rn.diff?.key || rn.entity_key, rn.icon_url)}
+                    size="md"
+                  />
+                  <span className="font-medium text-slate-200 truncate">{rn.entity_name}</span>
+                </div>
                 <span className="font-mono text-slate-400 text-[11px]">{rn.diff.summary}</span>
               </div>
             ))}

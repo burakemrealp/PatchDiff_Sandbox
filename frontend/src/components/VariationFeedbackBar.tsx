@@ -71,7 +71,7 @@ export function VariationFeedbackBar({
 
   if (submittedRating !== null) {
     return (
-      <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-300">
+      <div className="pt-3 border-t clean-divider flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-400">
         <div className="inline-flex items-center gap-1.5">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>
@@ -86,7 +86,7 @@ export function VariationFeedbackBar({
   const activeStars = hoverRating || rating;
 
   return (
-    <div className="pt-3 border-t border-slate-800 space-y-2.5">
+    <div className="pt-3 border-t clean-divider space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-slate-400 font-medium">{t.feedbackPrompt}</span>
@@ -156,13 +156,13 @@ export function VariationFeedbackBar({
             onChange={(e) => setComment(e.target.value)}
             maxLength={500}
             placeholder={t.commentPlaceholder}
-            className="flex-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950 border border-slate-800 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500"
+            className="flex-1 px-3 py-1.5 text-xs rounded-lg clean-soft text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
           />
           <button
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-500 hover:bg-purple-400 disabled:opacity-50 text-slate-950 transition cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 transition cursor-pointer shrink-0"
           >
             {isSubmitting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

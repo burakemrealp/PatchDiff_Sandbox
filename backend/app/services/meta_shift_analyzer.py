@@ -2,7 +2,13 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
-from app.core.versioning import build_item_icon_url, to_display_version
+from app.core.versioning import (
+    build_champion_icon_url,
+    build_champion_splash_url,
+    build_item_icon_url,
+    build_rune_icon_url,
+    to_display_version,
+)
 from app.engine.build_optimizer import BuildOptimizerEngine, filter_candidate_items
 from app.engine.combat_simulator import CombatSimulator
 from app.engine.game_state_pivot_engine import GameStatePivotEngine
@@ -179,10 +185,12 @@ class MetaShiftAnalyzer:
                 role=resolved_role,
                 game_map=game_map,
             )
+            old_base_ks_obj = dict(old_baseline_var["keystone"])
+            old_base_ks_obj["icon_url"] = old_base_ks_obj.get("icon_url") or build_rune_icon_url(old_base_ks)
             old_baseline_info = {
                 "playstyle": old_baseline_var["playstyle"],
                 "items": old_baseline_var["items"],
-                "keystone": old_baseline_var["keystone"],
+                "keystone": old_base_ks_obj,
                 "rune_page": old_baseline_var.get("rune_page"),
                 "total_gold": old_baseline_on_new_eval["total_gold"],
                 "metrics_on_new_patch": old_baseline_on_new_eval,
@@ -260,9 +268,12 @@ class MetaShiftAnalyzer:
                     "is_new_meta_discovery": is_new_discovery,
                 }
 
+            ks_enriched = dict(var["keystone"])
+            ks_enriched["icon_url"] = ks_enriched.get("icon_url") or build_rune_icon_url(var_ks)
             enriched_variations.append(
                 {
                     **var,
+                    "keystone": ks_enriched,
                     "patch_shift": patch_shift,
                     "vs_old_meta": vs_old_meta,
                 }
@@ -289,6 +300,8 @@ class MetaShiftAnalyzer:
         return {
             "champion_key": champion_key,
             "champion_name": champion_name,
+            "champion_icon_url": build_champion_icon_url(to_version, champion_key),
+            "champion_splash_url": build_champion_splash_url(champion_key),
             "from_version": from_version,
             "from_display_version": to_display_version(from_version),
             "to_version": to_version,

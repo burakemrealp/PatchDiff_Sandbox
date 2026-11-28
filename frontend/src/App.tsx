@@ -1,5 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Activity, Loader2 } from 'lucide-react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2, Search } from 'lucide-react';
 import { api } from './services/api';
 import { useLanguage } from './i18n/LanguageContext';
 import type {
@@ -9,7 +9,6 @@ import type {
   ChampionPatchDiff,
   ChampionSummary,
   GameStateKey,
-  HealthResponse,
   ItemSummary,
   LatestPatchInfo,
   LatestPatchResponse,
@@ -22,8 +21,8 @@ import type {
 } from './types/api';
 import { AIBuildLab } from './components/AIBuildLab';
 import { BrandCrest } from './components/BrandCrest';
+import { ChampionPickerModal } from './components/ChampionPickerModal';
 import { DiffCardList } from './components/DiffCardList';
-import { FeatureShowcaseNav, type NavSourceMode } from './components/FeatureShowcaseNav';
 import { HeaderActions } from './components/HeaderActions';
 import { LanguageSelector } from './components/LanguageSelector';
 import { SimulationControls } from './components/SimulationControls';
@@ -41,7 +40,7 @@ const SimulationCharts = lazy(() =>
   import('./components/SimulationCharts').then((m) => ({ default: m.SimulationCharts }))
 );
 
-type SourceMode = NavSourceMode;
+type SourceMode = 'ai-lab' | 'zero-day' | 'auto' | 'manual';
 
 interface AutoPatchBundle {
   latestRes: LatestPatchResponse;
@@ -60,11 +59,11 @@ async function fetchLatestAutoPatchBundle(activeLocale: string): Promise<AutoPat
 export default function App() {
   const { locale, t } = useLanguage();
 
-  const [health, setHealth] = useState<HealthResponse | null>(null);
   const [champions, setChampions] = useState<ChampionSummary[]>([]);
   const [items, setItems] = useState<ItemSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [sourceMode, setSourceMode] = useState<SourceMode>('ai-lab');
+  const [champModalOpen, setChampModalOpen] = useState(false);
 
   const [latestPatch, setLatestPatch] = useState<LatestPatchInfo | null>(null);
   const [autoChampions, setAutoChampions] = useState<AutoChampionDiffEntry[]>([]);
@@ -73,14 +72,23 @@ export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
 
   const [labChampKey, setLabChampKey] = useState<string>('');
+  const [pinnedChampKeys, setPinnedChampKeys] = useState<string[]>([]);
+  const pinChampionToStrip = useCallback((key: string) => {
+    if (!key) return;
+    setPinnedChampKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
+  }, []);
   const [selectedRole, setSelectedRole] = useState<RoleKey | ''>('');
   const [selectedMap, setSelectedMap] = useState<MapKey>('sr');
   const [gameState, setGameState] = useState<GameStateKey>('even');
   const [isGeneratingBuilds, setIsGeneratingBuilds] = useState(false);
 
-  // Locale-scoped states automatically clear previous-language outputs on language switch
-  const [syncNoticeState, setSyncNoticeState] = useState<{ locale: string; text: string } | null>(null);
-  const [recommendState, setRecommendState] = useState<{ locale: string; data: RecommendBuildsResponse } | null>(null);
+  const [syncNoticeState, setSyncNoticeState] = useState<{ locale: string; text: string } | null>(
+    null
+  );
+  const [recommendState, setRecommendState] = useState<{
+    locale: string;
+    data: RecommendBuildsResponse;
+  } | null>(null);
   const [simState, setSimState] = useState<{ locale: string; data: SimulateResponse } | null>(null);
 
   const syncNotice = syncNoticeState?.locale === locale ? syncNoticeState.text : null;
@@ -100,6 +108,9 @@ export default function App() {
   const [selectedKeystoneKey, setSelectedKeystoneKey] = useState<string | null>(null);
   const [targetProfile, setTargetProfile] = useState<'squishy' | 'bruiser' | 'tank'>('squishy');
   const [isSimulating, setIsSimulating] = useState(false);
+
+  const lastRecRequestKeyRef = useRef<string>('');
+  const lastSimRequestKeyRef = useRef<string>('');
 
   const applyLatestAutoPatchBundle = useCallback((bundle: AutoPatchBundle) => {
     const { latestRes, diffsRes } = bundle;
@@ -129,14 +140,12 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      api.getHealth(),
       api.getChampions(locale),
       api.getItems(locale),
       fetchLatestAutoPatchBundle(locale),
     ])
-      .then(([h, c, i, patchBundle]) => {
+      .then(([c, i, patchBundle]) => {
         if (cancelled) return;
-        setHealth(h);
         setChampions(c);
         setItems(i);
         applyLatestAutoPatchBundle(patchBundle);
@@ -154,6 +163,71 @@ export default function App() {
       cancelled = true;
     };
   }, [locale, applyLatestAutoPatchBundle]);
+
+  // Global Ctrl+K / Cmd+K shortcut for champion search modal
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setChampModalOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Automatically generate studio recommendations when active selection changes
+  useEffect(() => {
+    if (sourceMode !== 'ai-lab' || !labChampKey) return;
+    const toVer = latestPatch?.version ?? '';
+    const recKey = `${locale}:${toVer}:${labChampKey}:${selectedRole || 'auto'}:${selectedMap}:${targetProfile}:${gameState}`;
+    if (lastRecRequestKeyRef.current === recKey) return;
+
+    lastRecRequestKeyRef.current = recKey;
+    let cancelled = false;
+    setError(null);
+    setIsGeneratingBuilds(true);
+
+    api
+      .recommendBuilds({
+        champion_key: labChampKey,
+        target_profile: targetProfile,
+        role: selectedRole || null,
+        game_map: selectedMap,
+        game_state: gameState,
+        to_version: latestPatch?.version ?? null,
+        use_ai: true,
+        lang: locale,
+      })
+      .then((res) => {
+        if (cancelled) return;
+        setRecommendState({ locale, data: res });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        lastRecRequestKeyRef.current = '';
+        setError(err instanceof Error ? err.message : t.aiBuildError);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsGeneratingBuilds(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    sourceMode,
+    labChampKey,
+    selectedRole,
+    selectedMap,
+    targetProfile,
+    gameState,
+    locale,
+    latestPatch?.version,
+    t.aiBuildError,
+  ]);
 
   const handleSyncPatches = async (force = false) => {
     setError(null);
@@ -187,67 +261,52 @@ export default function App() {
     }
   };
 
-  const handleGenerateRecommendations = async (overrideState?: GameStateKey) => {
-    if (!labChampKey) return;
-    const activeState = overrideState ?? gameState;
-    setError(null);
-    setIsGeneratingBuilds(true);
-    try {
-      const res = await api.recommendBuilds({
-        champion_key: labChampKey,
-        target_profile: targetProfile,
-        role: selectedRole || null,
-        game_map: selectedMap,
-        game_state: activeState,
-        to_version: latestPatch?.version ?? null,
-        use_ai: true,
-        lang: locale,
-      });
-      setRecommendState({ locale, data: res });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.aiBuildError);
-    } finally {
-      setIsGeneratingBuilds(false);
-    }
-  };
+  const handleSelectVariationForSim = useCallback(
+    async (
+      variation: RecommendedVariation,
+      champKey: string,
+      role: RoleKey,
+      gameMap: MapKey
+    ) => {
+      const itemIds = variation.items.map((i) => i.item_id);
+      const simSig = `${locale}:${champKey}:${role}:${gameMap}:${targetProfile}:${variation.playstyle}:${variation.keystone.key}:${itemIds.join(',')}`;
+      if (lastSimRequestKeyRef.current === simSig) return;
 
-  const handleApplyVariationToSimulator = async (
-    variation: RecommendedVariation,
-    champKey: string,
-    role: RoleKey,
-    gameMap: MapKey
-  ) => {
-    const itemIds = variation.items.map((i) => i.item_id);
-    setSelectedItemIds(itemIds);
-    setSelectedKeystoneKey(variation.keystone.key);
-    setError(null);
-    setIsSimulating(true);
+      lastSimRequestKeyRef.current = simSig;
+      setSelectedItemIds(itemIds);
+      setSelectedKeystoneKey(variation.keystone.key);
+      setIsSimulating(true);
 
-    const matchingAuto = autoChampions.find((c) => c.entity_key === champKey);
-    try {
-      const res = await api.simulate({
-        champion_key: champKey,
-        item_ids: itemIds,
-        target_profile: targetProfile,
-        patch_diff: matchingAuto ? matchingAuto.diff : null,
-        from_version: matchingAuto ? latestPatch?.previous_version ?? null : null,
-        keystone_key: variation.keystone.key,
-        role,
-        game_map: gameMap,
-        lang: locale,
-        raw_patch_text: `AI Lab Simulation (${variation.playstyle} / ${variation.keystone.key} / ${role} / ${gameMap})`,
-      });
-      setSimState({ locale, data: res });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.simError);
-    } finally {
-      setIsSimulating(false);
-    }
-  };
+      const matchingAuto = autoChampions.find((c) => c.entity_key === champKey);
+      const prevPatchVersion = latestPatch?.previous_version ?? null;
+      try {
+        const res = await api.simulate({
+          champion_key: champKey,
+          item_ids: itemIds,
+          target_profile: targetProfile,
+          patch_diff: matchingAuto ? matchingAuto.diff : null,
+          from_version: matchingAuto ? prevPatchVersion : null,
+          keystone_key: variation.keystone.key,
+          role,
+          game_map: gameMap,
+          lang: locale,
+          raw_patch_text: `Studio Simulation (${variation.playstyle} / ${variation.keystone.key} / ${role} / ${gameMap})`,
+        });
+        setSimState({ locale, data: res });
+      } catch (err) {
+        lastSimRequestKeyRef.current = '';
+        setError(err instanceof Error ? err.message : t.simError);
+      } finally {
+        setIsSimulating(false);
+      }
+    },
+    [autoChampions, latestPatch, locale, targetProfile, t.simError]
+  );
 
   const handleSwitchMode = (mode: SourceMode) => {
     setSourceMode(mode);
     setSimState(null);
+    lastSimRequestKeyRef.current = '';
     setSelectedKeystoneKey(null);
     setError(null);
     if (mode === 'auto' && autoChampions.length > 0) {
@@ -296,7 +355,7 @@ export default function App() {
     );
   };
 
-  const handleSimulate = async () => {
+  const handleSimulateManual = async () => {
     const activeDiff = parsedChampions.find((c) => c.champion_key === selectedChampKey) || null;
     if (!activeDiff) return;
 
@@ -327,109 +386,138 @@ export default function App() {
 
   const headerPatchLabel = latestPatch?.display_version || latestPatch?.version;
 
+  const navItems: { mode: SourceMode; label: string }[] = [
+    { mode: 'ai-lab', label: t.navBuildTitle },
+    { mode: 'zero-day', label: t.navRadarTitle },
+    { mode: 'auto', label: t.navDiffTitle },
+    { mode: 'manual', label: t.navSimTitle },
+  ];
+
   return (
-    <div className="min-h-screen hextech-canvas px-3.5 py-4 sm:p-6 md:p-8">
-      <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6">
-        <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-800 pb-4">
-          <div className="flex items-center justify-between gap-3 min-w-0 flex-1">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <BrandCrest className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 drop-shadow-md" />
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
-                  PatchDiff Sandbox
-                </h1>
-                <p className="hidden sm:block text-xs text-slate-400 leading-snug">
-                  {t.appSubtitle}
-                </p>
-              </div>
+    <div className="min-h-screen hextech-canvas">
+      {/* SINGLE CLEAN STICKY TOP NAVBAR */}
+      <header className="sticky top-0 z-30 border-b clean-divider backdrop-blur-md bg-slate-950/90">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-5 min-w-0">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <BrandCrest className="w-7 h-7 shrink-0" />
+              <h1 className="text-base font-bold tracking-tight text-white">PatchDiff</h1>
             </div>
-            <div className="md:hidden shrink-0">
-              <HeaderActions />
-            </div>
+
+            <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-1 text-sm font-medium">
+              {navItems.map((item) => {
+                const active = sourceMode === item.mode;
+                return (
+                  <button
+                    key={item.mode}
+                    type="button"
+                    onClick={() => handleSwitchMode(item.mode)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'clean-soft text-white font-semibold'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 w-full md:w-auto shrink-0">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              {latestPatch && (
-                <span
-                  title={`Riot API: ${latestPatch.version}`}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 whitespace-nowrap"
-                >
-                  LoL {headerPatchLabel}
-                </span>
-              )}
-              {health && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 whitespace-nowrap">
-                  <Activity className="w-3.5 h-3.5 shrink-0" />
-                  {health.status === 'healthy' ? t.systemOnline : t.systemPartial}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <LanguageSelector />
-              <div className="hidden md:block">
-                <HeaderActions />
-              </div>
-            </div>
-          </div>
-        </header>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setChampModalOpen(true)}
+              className="hidden sm:inline-flex items-center justify-between gap-3 px-3 py-1.5 rounded-lg clean-soft text-xs text-slate-400 hover:border-amber-500/50 transition cursor-pointer w-44 lg:w-52"
+            >
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <Search className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t.searchChampionPlaceholder}</span>
+              </span>
+              <kbd className="font-mono text-[10px] opacity-75 shrink-0">Ctrl K</kbd>
+            </button>
 
+            {headerPatchLabel && (
+              <span
+                title={`Riot API: ${latestPatch?.version}`}
+                className="px-2.5 py-1 rounded-lg clean-soft font-mono text-xs font-semibold text-amber-400 whitespace-nowrap"
+              >
+                LoL {headerPatchLabel}
+              </span>
+            )}
+
+            <LanguageSelector />
+            <HeaderActions />
+          </div>
+        </div>
+
+        {/* Compact Mobile Navigation Strip */}
+        <div className="md:hidden border-t clean-divider px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-medium">
+          {navItems.map((item) => {
+            const active = sourceMode === item.mode;
+            return (
+              <button
+                key={`mob-${item.mode}`}
+                type="button"
+                onClick={() => handleSwitchMode(item.mode)}
+                className={`shrink-0 px-3 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                  active ? 'clean-soft text-white font-semibold' : 'text-slate-400'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-6">
         {error && (
-          <div className="p-4 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
+          <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
             {error}
           </div>
         )}
-
-        <FeatureShowcaseNav activeMode={sourceMode} onSelectMode={handleSwitchMode} />
 
         {sourceMode === 'ai-lab' && (
           <AIBuildLab
             champions={champions}
             changedChampions={autoChampions}
+            pinnedChampionKeys={pinnedChampKeys}
+            ddragonVersion={latestPatch?.version}
             selectedChampionKey={labChampKey}
             onSelectChampion={(key) => {
               setLabChampKey(key);
-              setRecommendState(null);
               setSimState(null);
             }}
+            onOpenChampionModal={() => setChampModalOpen(true)}
             selectedRole={selectedRole}
-            onChangeRole={(r) => {
-              setSelectedRole(r);
-              setRecommendState(null);
-            }}
+            onChangeRole={(r) => setSelectedRole(r)}
             selectedMap={selectedMap}
             onChangeMap={(m) => {
               setSelectedMap(m);
               if (m === 'aram') {
                 setSelectedRole('');
               }
-              setRecommendState(null);
             }}
             targetProfile={targetProfile}
-            onChangeTarget={(p) => {
-              setTargetProfile(p);
-              setRecommendState(null);
-            }}
+            onChangeTarget={(p) => setTargetProfile(p)}
             gameState={gameState}
-            onChangeGameState={(st) => {
-              setGameState(st);
-              setRecommendState(null);
-            }}
-            onSelectAndGenerateState={(st) => {
-              setGameState(st);
-              void handleGenerateRecommendations(st);
-            }}
-            onGenerate={() => handleGenerateRecommendations()}
+            onChangeGameState={(st) => setGameState(st)}
+            onSelectAndGenerateState={(st) => setGameState(st)}
             isGenerating={isGeneratingBuilds}
             response={recommendResponse}
-            onApplyVariationToSimulator={handleApplyVariationToSimulator}
+            simResponse={simResponse}
+            isSimulating={isSimulating}
+            onSelectVariationForSim={handleSelectVariationForSim}
           />
         )}
 
         {sourceMode === 'zero-day' && (
           <Suspense
             fallback={
-              <div className="rounded-xl bg-slate-900 border border-slate-800 p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+              <div className="clean-card rounded-2xl p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
                 {t.loadingCharts}
               </div>
@@ -447,8 +535,8 @@ export default function App() {
               targetProfile={targetProfile}
               onChangeTarget={setTargetProfile}
               onOpenChampionInAiLab={(champKey) => {
+                pinChampionToStrip(champKey);
                 setLabChampKey(champKey);
-                setRecommendState(null);
                 setSimState(null);
                 setSourceMode('ai-lab');
               }}
@@ -459,7 +547,7 @@ export default function App() {
         {sourceMode === 'auto' && (
           <Suspense
             fallback={
-              <div className="rounded-xl bg-slate-900 border border-slate-800 p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+              <div className="clean-card rounded-2xl p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
                 {t.loadingCharts}
               </div>
@@ -485,7 +573,7 @@ export default function App() {
         {sourceMode === 'manual' && (
           <Suspense
             fallback={
-              <div className="rounded-xl bg-slate-900 border border-slate-800 p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+              <div className="clean-card rounded-2xl p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
                 {t.loadingCharts}
               </div>
@@ -524,36 +612,36 @@ export default function App() {
                 onClearItems={() => setSelectedItemIds([])}
                 targetProfile={targetProfile}
                 onChangeTarget={setTargetProfile}
-                onSimulate={handleSimulate}
+                onSimulate={handleSimulateManual}
                 isSimulating={isSimulating}
                 disabled={!selectedChampKey}
               />
             )}
+
+            {simResponse && (
+              <Suspense
+                fallback={
+                  <div className="clean-card rounded-2xl p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+                    <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+                    {t.loadingCharts}
+                  </div>
+                }
+              >
+                <SimulationCharts simResponse={simResponse} />
+              </Suspense>
+            )}
           </>
         )}
 
-        {simResponse && (
-          <Suspense
-            fallback={
-              <div className="rounded-xl bg-slate-900 border border-slate-800 p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
-                {t.loadingCharts}
-              </div>
-            }
-          >
-            <SimulationCharts simResponse={simResponse} />
-          </Suspense>
-        )}
-
-        <footer className="mt-8 sm:mt-10 pt-4 border-t border-slate-800/80 text-center space-y-1.5 text-[11px] leading-relaxed text-slate-500">
+        <footer className="mt-8 pt-5 border-t clean-divider text-center space-y-1.5 text-[11px] leading-relaxed text-slate-500">
           <div className="font-mono text-slate-400">
-            PatchDiff Sandbox <span className="text-cyan-400 font-semibold">v2.0.1</span> · Open
+            PatchDiff Sandbox <span className="text-amber-400 font-semibold">v2.0.1</span> · Open
             Source (MIT) ·{' '}
             <a
               href="https://github.com/burakemrealp/PatchDiff_Sandbox"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-cyan-300 underline-offset-4 hover:underline"
+              className="hover:text-cyan-400 underline-offset-4 hover:underline"
             >
               GitHub
             </a>
@@ -566,7 +654,31 @@ export default function App() {
             of Riot Games, Inc.
           </p>
         </footer>
-      </div>
+      </main>
+
+      {champModalOpen && (
+        <ChampionPickerModal
+          open={champModalOpen}
+          champions={champions}
+          changedChampions={autoChampions}
+          selectedChampionKey={sourceMode === 'auto' ? selectedChampKey : labChampKey}
+          ddragonVersion={latestPatch?.version}
+          onSelect={(key) => {
+            if (sourceMode === 'auto') {
+              setSelectedChampKey(key);
+              setSimState(null);
+            } else {
+              pinChampionToStrip(key);
+              setLabChampKey(key);
+              setSimState(null);
+              if (sourceMode !== 'ai-lab') {
+                setSourceMode('ai-lab');
+              }
+            }
+          }}
+          onClose={() => setChampModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

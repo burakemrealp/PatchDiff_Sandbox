@@ -11,14 +11,15 @@ import {
   RefreshCw,
   Share2,
   ShieldAlert,
-  Sparkles,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { MapKey, ZeroDayChampionEntry, ZeroDayRadarResponse } from '../types/api';
+import { ChampionAvatar, RuneEmblem } from './GameAssets';
 import { ItemIcon } from './ItemIcon';
+import { resolveRuneIconUrl } from '../utils/riotAssets';
 import { buildZeroDayShareText, downloadZeroDayCardPng } from '../utils/socialCardRenderer';
 
 interface ZeroDayRadarPanelProps {
@@ -142,7 +143,7 @@ export function ZeroDayRadarPanel({
             {entry.catalysts.map((cat) => (
               <span
                 key={`${cat.entity_type}-${cat.entity_key}`}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border ${
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border ${
                   cat.direction === 'BUFF'
                     ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                     : cat.direction === 'NERF'
@@ -150,7 +151,16 @@ export function ZeroDayRadarPanel({
                       : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
                 }`}
               >
-                {cat.icon_url && <ItemIcon iconUrl={cat.icon_url} name={cat.entity_name} size="sm" />}
+                {cat.entity_type === 'item' && cat.icon_url && (
+                  <ItemIcon iconUrl={cat.icon_url} name={cat.entity_name} size="sm" />
+                )}
+                {cat.entity_type === 'rune' && (
+                  <RuneEmblem
+                    name={cat.entity_name}
+                    iconUrl={resolveRuneIconUrl(cat.entity_key, cat.icon_url)}
+                    size="sm"
+                  />
+                )}
                 {cat.entity_name}
               </span>
             ))}
@@ -184,15 +194,14 @@ export function ZeroDayRadarPanel({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 sm:p-5 space-y-4">
+      <div className="clean-card rounded-2xl p-4 sm:p-6 space-y-5">
         {/* Header Row */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-400" />
+            <div className="flex items-center gap-2.5">
               <h2 className="text-lg font-bold text-slate-100">{t.zeroDayTitle}</h2>
               {radar && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-400">
                   LoL {radar.from_display_version} → {radar.to_display_version}
                 </span>
               )}
@@ -201,16 +210,11 @@ export function ZeroDayRadarPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {activeRes && (
-              <span className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-950 border border-slate-800 text-slate-400">
-                {activeRes.cached ? t.fastCacheBadge : `${radar?.scan_duration_ms ?? 0}ms`}
-              </span>
-            )}
             <button
               type="button"
               onClick={handleRefresh}
               disabled={isLoading || isRefreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold clean-soft text-slate-200 hover:border-amber-500/50 transition cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
               {t.zeroDayRefreshBtn}
@@ -259,8 +263,8 @@ export function ZeroDayRadarPanel({
                 onClick={() => onChangeTarget(opt.key)}
                 className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition cursor-pointer ${
                   targetProfile === opt.key
-                    ? 'bg-purple-500/20 text-purple-200 border-purple-500/50'
-                    : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
+                    ? 'bg-amber-500 text-slate-950 border-amber-500'
+                    : 'clean-soft text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {opt.label}
@@ -294,9 +298,9 @@ export function ZeroDayRadarPanel({
                   {radar.champions_scanned}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-950 border border-purple-500/30 p-3">
-                <div className="text-[11px] text-purple-300">{t.zeroDayStatMyths}</div>
-                <div className="text-xl font-bold font-mono text-purple-200 mt-0.5">
+              <div className="rounded-xl clean-soft p-3">
+                <div className="text-[11px] text-amber-400">{t.zeroDayStatMyths}</div>
+                <div className="text-xl font-bold font-mono text-slate-100 mt-0.5">
                   {radar.summary_counts.myths_busted}
                 </div>
               </div>
@@ -357,50 +361,60 @@ export function ZeroDayRadarPanel({
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-base font-bold text-slate-100">
-                              {entry.champion_name}
-                            </span>
-                            <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                              {entry.role_label} · {entry.kit_archetype_label}
-                            </span>
-                            {entry.official_direction && (
+                        <div className="flex items-start gap-3">
+                          <ChampionAvatar
+                            championKey={entry.champion_key}
+                            name={entry.champion_name}
+                            ddragonVersion={latestVersion}
+                            iconUrl={entry.champion_icon_url}
+                            size="lg"
+                            shape="rounded"
+                          />
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-base font-bold text-slate-100">
+                                {entry.champion_name}
+                              </span>
+                              <span className="text-[11px] px-2 py-0.5 rounded clean-soft text-slate-300">
+                                {entry.role_label} · {entry.kit_archetype_label}
+                              </span>
+                              {entry.official_direction && (
+                                <span
+                                  className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
+                                    entry.official_direction === 'BUFF'
+                                      ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                                      : entry.official_direction === 'NERF'
+                                        ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+                                        : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                                  }`}
+                                >
+                                  {t.zeroDayOfficialLabel} {entry.official_direction}
+                                </span>
+                              )}
                               <span
-                                className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
-                                  entry.official_direction === 'BUFF'
-                                    ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                                    : entry.official_direction === 'NERF'
-                                      ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
-                                      : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded border ${
+                                  busted
+                                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                                    : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
                                 }`}
                               >
-                                {t.zeroDayOfficialLabel} {entry.official_direction}
+                                {busted ? (
+                                  <AlertTriangle className="w-3 h-3" />
+                                ) : (
+                                  <Check className="w-3 h-3" />
+                                )}
+                                {busted ? t.zeroDayMythBustedBadge : t.zeroDayMathVerifiedBadge}
                               </span>
-                            )}
-                            <span
-                              className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded border ${
-                                busted
-                                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
-                                  : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
-                              }`}
-                            >
-                              {busted ? (
-                                <AlertTriangle className="w-3 h-3" />
-                              ) : (
-                                <Check className="w-3 h-3" />
-                              )}
-                              {busted ? t.zeroDayMythBustedBadge : t.zeroDayMathVerifiedBadge}
-                            </span>
-                          </div>
-                          {entry.verdict_label && (
-                            <div className="text-sm font-semibold text-amber-200 mt-2">
-                              {entry.verdict_label}
                             </div>
-                          )}
-                          {entry.verdict_summary && (
-                            <p className="text-xs text-slate-400 mt-0.5">{entry.verdict_summary}</p>
-                          )}
+                            {entry.verdict_label && (
+                              <div className="text-sm font-semibold text-amber-300 mt-1.5">
+                                {entry.verdict_label}
+                              </div>
+                            )}
+                            {entry.verdict_summary && (
+                              <p className="text-xs text-slate-400 mt-0.5">{entry.verdict_summary}</p>
+                            )}
+                          </div>
                         </div>
 
                         <div className="text-right">
@@ -449,15 +463,25 @@ export function ZeroDayRadarPanel({
                         className="rounded-lg bg-slate-950 border border-emerald-500/30 p-3.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-slate-100">{entry.champion_name}</span>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                                {t.zeroDayUnlistedBadge}
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-slate-400 mt-0.5">
-                              {entry.role_label} · {entry.kit_archetype_label}
+                          <div className="flex items-center gap-2.5">
+                            <ChampionAvatar
+                              championKey={entry.champion_key}
+                              name={entry.champion_name}
+                              ddragonVersion={latestVersion}
+                              iconUrl={entry.champion_icon_url}
+                              size="md"
+                              shape="rounded"
+                            />
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-slate-100">{entry.champion_name}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded clean-soft text-slate-300">
+                                  {t.zeroDayUnlistedBadge}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-400 mt-0.5">
+                                {entry.role_label} · {entry.kit_archetype_label}
+                              </div>
                             </div>
                           </div>
                           <span className="text-lg font-bold font-mono text-emerald-400">
@@ -487,15 +511,25 @@ export function ZeroDayRadarPanel({
                         className="rounded-lg bg-slate-950 border border-rose-500/30 p-3.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-slate-100">{entry.champion_name}</span>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                                {t.zeroDayUnlistedBadge}
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-slate-400 mt-0.5">
-                              {entry.role_label} · {entry.kit_archetype_label}
+                          <div className="flex items-center gap-2.5">
+                            <ChampionAvatar
+                              championKey={entry.champion_key}
+                              name={entry.champion_name}
+                              ddragonVersion={latestVersion}
+                              iconUrl={entry.champion_icon_url}
+                              size="md"
+                              shape="rounded"
+                            />
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-slate-100">{entry.champion_name}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded clean-soft text-slate-300">
+                                  {t.zeroDayUnlistedBadge}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-400 mt-0.5">
+                                {entry.role_label} · {entry.kit_archetype_label}
+                              </div>
                             </div>
                           </div>
                           <span className="text-lg font-bold font-mono text-rose-400">
@@ -524,6 +558,14 @@ export function ZeroDayRadarPanel({
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="w-5 text-xs font-mono text-slate-500">#{idx + 1}</span>
+                        <ChampionAvatar
+                          championKey={entry.champion_key}
+                          name={entry.champion_name}
+                          ddragonVersion={latestVersion}
+                          iconUrl={entry.champion_icon_url}
+                          size="sm"
+                          shape="circle"
+                        />
                         <div>
                           <div className="text-sm font-semibold text-slate-100">
                             {entry.champion_name}
@@ -561,6 +603,14 @@ export function ZeroDayRadarPanel({
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="w-5 text-xs font-mono text-slate-500">#{idx + 1}</span>
+                        <ChampionAvatar
+                          championKey={entry.champion_key}
+                          name={entry.champion_name}
+                          ddragonVersion={latestVersion}
+                          iconUrl={entry.champion_icon_url}
+                          size="sm"
+                          shape="circle"
+                        />
                         <div>
                           <div className="text-sm font-semibold text-slate-100">
                             {entry.champion_name}
@@ -612,7 +662,7 @@ export function ZeroDayRadarPanel({
                     <button
                       type="button"
                       onClick={handleCopyShareText}
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/50 transition cursor-pointer"
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/45 transition cursor-pointer"
                     >
                       {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {isCopied ? t.zeroDayCopiedMsg : t.zeroDayCopyPostBtn}
@@ -621,12 +671,12 @@ export function ZeroDayRadarPanel({
                 </div>
 
                 {/* Live Visual Social Card Preview */}
-                <div className="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 border border-cyan-500/30 p-4 sm:p-6 shadow-xl space-y-5">
+                <div className="rounded-2xl clean-card border-amber-500/35 p-4 sm:p-6 shadow-xl space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                       PatchDiff Sandbox · Zero-Vanguard Math Engine
                     </span>
-                    <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-purple-500/20 text-purple-200 border border-purple-500/40">
+                    <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">
                       {radar.share_card.patch_transition}
                     </span>
                   </div>
@@ -694,8 +744,8 @@ export function ZeroDayRadarPanel({
                     </div>
 
                     {/* Spotlight 3: Top Myth Busted */}
-                    <div className="rounded-xl bg-slate-950/85 border border-purple-500/40 p-4 space-y-1.5">
-                      <div className="text-[11px] font-bold uppercase tracking-wide text-purple-300">
+                    <div className="rounded-xl clean-soft border-amber-500/40 p-4 space-y-1.5">
+                      <div className="text-[11px] font-bold uppercase tracking-wide text-amber-400">
                         {t.zeroDayCardTopMyth}
                       </div>
                       {radar.share_card.top_myth ? (

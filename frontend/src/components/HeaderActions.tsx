@@ -32,9 +32,9 @@ export function HeaderActions() {
           }}
           onBlur={() => setActiveTip((cur) => (cur === 'theme' ? null : cur))}
           aria-label={themeLabel}
-          className="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/70 text-amber-400 shadow-sm transition-all cursor-pointer"
+          className="w-8 h-8 rounded-lg inline-flex items-center justify-center clean-soft hover:border-amber-500/60 text-amber-400 transition-all cursor-pointer"
         >
-          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-purple-500" />}
+          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-slate-600" />}
         </button>
         <span
           role="tooltip"
@@ -64,7 +64,7 @@ export function HeaderActions() {
           }}
           onBlur={() => setActiveTip((cur) => (cur === 'github' ? null : cur))}
           aria-label={t.githubRepoTooltip}
-          className="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/70 text-slate-200 hover:text-cyan-300 shadow-sm transition-all"
+          className="w-8 h-8 rounded-lg inline-flex items-center justify-center clean-soft hover:border-cyan-500/60 text-slate-300 hover:text-cyan-400 transition-all"
         >
           <svg
             viewBox="0 0 24 24"

@@ -10,7 +10,11 @@ from sqlalchemy.orm import Session
 from app.core.config import parse_cors_origins, settings
 from app.core.database import SessionLocal, get_db
 from app.core.redis_client import check_redis_health
-from app.core.versioning import build_item_icon_url
+from app.core.versioning import (
+    build_champion_icon_url,
+    build_champion_splash_url,
+    build_item_icon_url,
+)
 from app.models.entities import Champion, Item, ItemSnapshot, PatchVersion
 from app.api.routes import router as api_router
 from app.services.locale_service import get_ddragon_localization, normalize_locale
@@ -141,6 +145,8 @@ def list_champions(
             "title": (champ_loc.get(c.key) or {}).get("title") or c.title,
             "patch_version": c.patch_version,
             "base_stats": c.base_stats,
+            "icon_url": build_champion_icon_url(latest_ver or c.patch_version, c.key),
+            "splash_url": build_champion_splash_url(c.key),
         }
         for c in champs
     ]

@@ -76,11 +76,11 @@ export function LanguageSelector() {
         onClick={handleToggle}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-500/60 transition cursor-pointer whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold clean-soft text-slate-200 hover:border-amber-500/50 transition cursor-pointer whitespace-nowrap"
       >
         <Globe className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-        <span>{t.languagesBtn}</span>
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+        <span className="hidden sm:inline">{t.languagesBtn}</span>
+        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950/60 text-cyan-300 border clean-divider">
           {localeInfo.region || localeInfo.code}
         </span>
         <ChevronDown

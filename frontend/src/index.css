@@ -1,138 +1,126 @@
 @import "tailwindcss";
 
 /*
- * PatchDiff Sandbox — Hextech Dual-Theme System (Dark: Hextech Twilight, Light: Piltover Daylight)
+ * PatchDiff Sandbox — Calm Studio Dual-Theme System (Dark: Obsidian Slate, Light: Clean Daylight)
  * Tuned for EU accessibility (EN 301 549 / WCAG 2.1 AA >= 4.5:1 contrast & clear keyboard focus rings).
  */
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Hextech Twilight Navy Surfaces */
-  --color-slate-950: #091428;
-  --color-slate-900: #10203a;
-  --color-slate-800: #1e3557;
-  --color-slate-700: #2c4a75;
-  --color-slate-600: #416596;
+  /* Velvety Obsidian & Calm Slate Surfaces */
+  --color-slate-950: #0b0e14;
+  --color-slate-900: #121722;
+  --color-slate-800: #1e2636;
+  --color-slate-700: #2b364d;
+  --color-slate-600: #415170;
 
-  /* Tinted Container Surfaces */
-  --color-cyan-950: #0a2a38;
-  --color-emerald-950: #0a2c24;
-  --color-amber-950: #2b210e;
-  --color-purple-950: #1f173c;
-  --color-rose-950: #331320;
-  --color-indigo-950: #141c3c;
+  /* Subdued Tinted Container Surfaces */
+  --color-cyan-950: #0c2231;
+  --color-emerald-950: #0b261f;
+  --color-amber-950: #261e10;
+  --color-purple-950: #171e2c;
+  --color-rose-950: #2e121b;
+  --color-indigo-950: #121722;
 
-  /* Warm Runeterra Ivory & Silver Ink */
-  --color-white: #f8f5ec;
-  --color-slate-50: #f6f3ea;
-  --color-slate-100: #eef2f8;
-  --color-slate-200: #dce5f2;
-  --color-slate-300: #c3d1e6;
-  --color-slate-400: #9eb3d1;
-  --color-slate-500: #859cbe;
+  /* Crisp Ivory & Neutral Slate Ink */
+  --color-white: #eef2f7;
+  --color-slate-50: #eef2f7;
+  --color-slate-100: #e5ebf4;
+  --color-slate-200: #d1dbe9;
+  --color-slate-300: #b5c2d6;
+  --color-slate-400: #8b97ab;
+  --color-slate-500: #728199;
 
-  /* Hextech Gold (amber), Hextech Teal (cyan), Arcane Violet (purple) */
-  --color-amber-500: #c89b3c;
-  --color-amber-400: #e0b75e;
-  --color-amber-300: #eed18a;
-  --color-amber-200: #f8e8be;
+  /* Champagne Gold (amber), Sky Cyan (cyan), Neutral Steel (purple semantic fallback) */
+  --color-amber-500: #d6ab56;
+  --color-amber-400: #e3be73;
+  --color-amber-300: #eed295;
+  --color-amber-200: #f7e6bd;
 
-  --color-cyan-500: #0ac8b9;
-  --color-cyan-400: #26dcd0;
-  --color-cyan-300: #73eae1;
-  --color-cyan-200: #b2f5ef;
+  --color-cyan-500: #38bdf8;
+  --color-cyan-400: #60cdfa;
+  --color-cyan-300: #93defd;
+  --color-cyan-200: #c7effe;
 
-  --color-purple-500: #9b7bf7;
-  --color-purple-400: #b399fa;
-  --color-purple-300: #d1c2fe;
-  --color-purple-200: #e7dfff;
+  --color-purple-500: #64748b;
+  --color-purple-400: #94a3b8;
+  --color-purple-300: #cbd5e1;
+  --color-purple-200: #e2e8f0;
 
-  --color-emerald-500: #10b981;
-  --color-emerald-400: #34d399;
-  --color-emerald-300: #6ee7b7;
-  --color-emerald-200: #a7f3d0;
+  --color-emerald-500: #22c55e;
+  --color-emerald-400: #4ade80;
+  --color-emerald-300: #86efac;
+  --color-emerald-200: #bbf7d0;
 
-  --color-rose-500: #f43f5e;
-  --color-rose-400: #fb7185;
-  --color-rose-300: #fda4af;
+  --color-rose-500: #ef4444;
+  --color-rose-400: #f87171;
+  --color-rose-300: #fca5a5;
 
-  --hextech-glow: radial-gradient(
-      900px 420px at 14% -4%,
-      rgba(10, 200, 185, 0.14),
-      transparent 70%
-    ),
-    radial-gradient(
-      820px 380px at 88% -2%,
-      rgba(200, 155, 60, 0.13),
-      transparent 72%
-    );
-  --hextech-focus: #e0b75e;
+  --hextech-glow: none;
+  --hextech-focus: #d6ab56;
+  --clean-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.65);
+  --clean-card-border: rgba(255, 255, 255, 0.08);
+  --clean-soft-bg: rgba(255, 255, 255, 0.03);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* Piltover Daylight Pearl & Crisp Card Surfaces */
-  --color-slate-950: #f3f6fb;
+  /* Clean Daylight Pearl & Crisp White Cards */
+  --color-slate-950: #f5f7fb;
   --color-slate-900: #ffffff;
-  --color-slate-800: #d5dfee;
-  --color-slate-700: #b5c4dc;
-  --color-slate-600: #899ebe;
+  --color-slate-800: #e4e9f2;
+  --color-slate-700: #cdd7e6;
+  --color-slate-600: #94a3b8;
 
   /* Soft Daylight Tinted Containers */
-  --color-cyan-950: #e0f5f3;
-  --color-emerald-950: #e0f6ec;
-  --color-amber-950: #fcf3db;
-  --color-purple-950: #eeeafd;
-  --color-rose-950: #fce6ea;
-  --color-indigo-950: #e8edfb;
+  --color-cyan-950: #e3f2fd;
+  --color-emerald-950: #e4f7ec;
+  --color-amber-950: #fbf3df;
+  --color-purple-950: #eef2f7;
+  --color-rose-950: #fde8eb;
+  --color-indigo-950: #f0f4fa;
 
-  /* Deep Sapphire Ink (>= 4.8:1 Contrast) */
-  --color-white: #0a1628;
-  --color-slate-50: #0a1628;
-  --color-slate-100: #0f2038;
-  --color-slate-200: #1b304f;
-  --color-slate-300: #2b4366;
-  --color-slate-400: #455c7e;
-  --color-slate-500: #556c8d;
+  /* Deep Slate Ink (>= 4.8:1 Contrast) */
+  --color-white: #0f172a;
+  --color-slate-50: #0f172a;
+  --color-slate-100: #0f172a;
+  --color-slate-200: #1e293b;
+  --color-slate-300: #334155;
+  --color-slate-400: #526178;
+  --color-slate-500: #64748b;
 
-  /* WCAG 2.1 AA Daylight Hextech Accents */
-  --color-amber-500: #9a6300;
-  --color-amber-400: #875500;
-  --color-amber-300: #6f4600;
-  --color-amber-200: #563600;
+  /* WCAG 2.1 AA Daylight Gold & Sky Blue */
+  --color-amber-500: #a87312;
+  --color-amber-400: #94640d;
+  --color-amber-300: #784f08;
+  --color-amber-200: #5c3c05;
 
-  --color-cyan-500: #0b7285;
-  --color-cyan-400: #0b6d7f;
-  --color-cyan-300: #085766;
-  --color-cyan-200: #064450;
+  --color-cyan-500: #0284c7;
+  --color-cyan-400: #0369a1;
+  --color-cyan-300: #075985;
+  --color-cyan-200: #0c4a6e;
 
-  --color-purple-500: #573bd4;
-  --color-purple-400: #4f35c4;
-  --color-purple-300: #4129a8;
-  --color-purple-200: #331f88;
+  --color-purple-500: #475569;
+  --color-purple-400: #334155;
+  --color-purple-300: #1e293b;
+  --color-purple-200: #0f172a;
 
-  --color-emerald-500: #087f5b;
-  --color-emerald-400: #077453;
-  --color-emerald-300: #065d43;
-  --color-emerald-200: #044934;
+  --color-emerald-500: #15803d;
+  --color-emerald-400: #166534;
+  --color-emerald-300: #14532d;
+  --color-emerald-200: #052e16;
 
-  --color-rose-500: #c92a42;
-  --color-rose-400: #b81d36;
-  --color-rose-300: #98152b;
+  --color-rose-500: #dc2626;
+  --color-rose-400: #b91c1c;
+  --color-rose-300: #991b1b;
 
-  --hextech-glow: radial-gradient(
-      900px 420px at 14% -4%,
-      rgba(11, 114, 133, 0.08),
-      transparent 70%
-    ),
-    radial-gradient(
-      820px 380px at 88% -2%,
-      rgba(154, 99, 0, 0.08),
-      transparent 72%
-    );
-  --hextech-focus: #0b7285;
+  --hextech-glow: none;
+  --hextech-focus: #0284c7;
+  --clean-shadow: 0 10px 30px -16px rgba(15, 23, 42, 0.12);
+  --clean-card-border: #e5eaf2;
+  --clean-soft-bg: #f8fafd;
 }
 
 html,
@@ -151,9 +139,23 @@ body {
 
 .hextech-canvas {
   background-color: var(--color-slate-950);
-  background-image: var(--hextech-glow);
   color: var(--color-slate-100);
   transition: background-color 200ms ease, color 200ms ease;
+}
+
+.clean-card {
+  background-color: var(--color-slate-900);
+  border: 1px solid var(--clean-card-border);
+  box-shadow: var(--clean-shadow);
+}
+
+.clean-soft {
+  background-color: var(--clean-soft-bg);
+  border: 1px solid var(--clean-card-border);
+}
+
+.clean-divider {
+  border-color: var(--clean-card-border);
 }
 
 :root[data-theme="light"] .text-white {
@@ -182,5 +184,85 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Smooth symmetrical 4-edge vignette mask for centered champion hero artwork */
+.hero-splash-mask {
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.08) 7%,
+      rgba(0, 0, 0, 0.30) 16%,
+      rgba(0, 0, 0, 0.66) 27%,
+      rgba(0, 0, 0, 0.93) 38%,
+      #000000 50%,
+      rgba(0, 0, 0, 0.93) 62%,
+      rgba(0, 0, 0, 0.66) 73%,
+      rgba(0, 0, 0, 0.30) 84%,
+      rgba(0, 0, 0, 0.08) 93%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.36) 10%,
+      rgba(0, 0, 0, 0.80) 22%,
+      #000000 38%,
+      #000000 62%,
+      rgba(0, 0, 0, 0.80) 78%,
+      rgba(0, 0, 0, 0.36) 90%,
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.08) 7%,
+      rgba(0, 0, 0, 0.30) 16%,
+      rgba(0, 0, 0, 0.66) 27%,
+      rgba(0, 0, 0, 0.93) 38%,
+      #000000 50%,
+      rgba(0, 0, 0, 0.93) 62%,
+      rgba(0, 0, 0, 0.66) 73%,
+      rgba(0, 0, 0, 0.30) 84%,
+      rgba(0, 0, 0, 0.08) 93%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.36) 10%,
+      rgba(0, 0, 0, 0.80) 22%,
+      #000000 38%,
+      #000000 62%,
+      rgba(0, 0, 0, 0.80) 78%,
+      rgba(0, 0, 0, 0.36) 90%,
+      transparent 100%
+    );
+  mask-composite: intersect;
+}
+
+.hero-splash-img {
+  opacity: 0.34;
+  filter: saturate(1.06) contrast(1.03);
+}
+
+@media (min-width: 1024px) {
+  .hero-splash-img {
+    opacity: 0.68;
+  }
+}
+
+:root[data-theme="light"] .hero-splash-img {
+  opacity: 0.24;
+  filter: saturate(1.04);
+}
+
+@media (min-width: 1024px) {
+  :root[data-theme="light"] .hero-splash-img {
+    opacity: 0.38;
   }
 }

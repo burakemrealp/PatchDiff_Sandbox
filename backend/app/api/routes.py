@@ -5,7 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.redis_client import redis_client
-from app.core.versioning import build_item_icon_url, to_display_version
+from app.core.versioning import (
+    build_champion_icon_url,
+    build_champion_splash_url,
+    build_item_icon_url,
+    build_rune_icon_url,
+    to_display_version,
+)
 from app.models.entities import (
     AutoPatchDiff,
     Champion,
@@ -308,7 +314,7 @@ def get_zero_day_radar(
 
     riot_locale, _, _ = normalize_locale(lang)
     cache_key = (
-        f"patchdiff:radar:v2:{resolved_ver}:{target_profile}:{game_map}:{limit}:{riot_locale}"
+        f"patchdiff:radar:v3:{resolved_ver}:{target_profile}:{game_map}:{limit}:{riot_locale}"
     )
 
     try:
@@ -397,6 +403,8 @@ def get_patch_diffs(
                     "entity_key": row.entity_key,
                     "entity_name": ent_name,
                     "direction": row.direction,
+                    "icon_url": build_champion_icon_url(version, row.entity_key),
+                    "splash_url": build_champion_splash_url(row.entity_key),
                     "diff": localized_diff,
                 }
             )
@@ -414,11 +422,13 @@ def get_patch_diffs(
             )
         elif row.entity_type == "rune":
             ent_name = rune_loc.get(row.entity_key) or row.entity_name
+            rune_lookup_key = str((row.diff_payload or {}).get("key") or row.entity_key)
             runes.append(
                 {
                     "entity_key": row.entity_key,
                     "entity_name": ent_name,
                     "direction": row.direction,
+                    "icon_url": build_rune_icon_url(rune_lookup_key),
                     "diff": localized_diff,
                 }
             )
@@ -451,7 +461,7 @@ def recommend_builds(request: RecommendBuildsRequest, db: Session = Depends(get_
 
     riot_locale, _, _ = normalize_locale(request.lang)
     cache_key = (
-        f"patchdiff:rec:v9:{resolved_ver}:{request.champion_key}:"
+        f"patchdiff:rec:v10:{resolved_ver}:{request.champion_key}:"
         f"{request.target_profile}:{request.role or 'auto'}:{request.game_map}:{request.game_state}:{int(request.use_ai)}:{riot_locale}"
     )
 

@@ -1,4 +1,4 @@
-import { ArrowRight, Cpu, GitCompare, ShieldAlert } from 'lucide-react';
+import { ArrowRight, GitCompare, ShieldAlert } from 'lucide-react';
 import type { ChampionPatchDiff } from '../types/api';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -22,8 +22,6 @@ export function DiffCardList({
   selectedChampionKey,
   onSelectChampion,
   warnings,
-  engineUsed,
-  latencyMs,
 }: DiffCardListProps) {
   const { t } = useLanguage();
 
@@ -31,8 +29,6 @@ export function DiffCardList({
 
   const activeChamp =
     champions.find((c) => c.champion_key === selectedChampionKey) || champions[0];
-
-  const isLlmEngine = engineUsed && !engineUsed.includes('deterministic');
 
   const renderDirectionBadge = (direction: 'BUFF' | 'NERF' | 'ADJUSTMENT') => {
     const styles =
@@ -61,27 +57,13 @@ export function DiffCardList({
   };
 
   return (
-    <section className="rounded-xl bg-slate-900 border border-slate-800 p-3.5 sm:p-5 space-y-4">
+    <section className="clean-card rounded-2xl p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-2">
             <GitCompare className="w-5 h-5 text-cyan-400" />
             <h2 className="text-base font-semibold text-white">{t.diffDetailsHeading}</h2>
           </div>
-
-          {engineUsed && (
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${
-                isLlmEngine
-                  ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-                  : 'bg-slate-800 text-slate-300 border-slate-700'
-              }`}
-            >
-              <Cpu className="w-3 h-3" />
-              {engineUsed}
-              {latencyMs !== null && latencyMs !== undefined && ` · ${latencyMs} ms`}
-            </span>
-          )}
         </div>
 
         <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 w-full sm:w-auto pb-1 sm:pb-0">

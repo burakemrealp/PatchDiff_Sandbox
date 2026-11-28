@@ -3,7 +3,12 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from sqlalchemy.orm import Session
 
-from app.core.versioning import to_display_version
+from app.core.versioning import (
+    build_champion_icon_url,
+    build_champion_splash_url,
+    build_rune_icon_url,
+    to_display_version,
+)
 from app.engine.build_optimizer import (
     FIRST_ITEM_PRIORITY_IDS,
     LATE_CAPSTONE_IDS,
@@ -258,7 +263,7 @@ def _evaluate_ecosystem_shift(
                 "entity_type": "rune",
                 "entity_key": keystone_key,
                 "entity_name": rune_diff.get("entity_name") or keystone_key,
-                "icon_url": None,
+                "icon_url": build_rune_icon_url(keystone_key),
                 "direction": rune_diff.get("direction") or "ADJUSTMENT",
             }
         )
@@ -615,6 +620,8 @@ class ZeroDayOracleService:
             entry_base: Dict[str, Any] = {
                 "champion_key": ckey,
                 "champion_name": new_c.get("name") or ckey,
+                "champion_icon_url": build_champion_icon_url(to_version, ckey),
+                "champion_splash_url": build_champion_splash_url(ckey),
                 "role": role,
                 "role_label": rules["role_label"],
                 "kit_archetype_label": profile["kit_archetype_label"],

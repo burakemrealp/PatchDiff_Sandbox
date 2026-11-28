@@ -13,6 +13,8 @@ export interface ChampionSummary {
   title: string;
   patch_version: string;
   base_stats: Record<string, number>;
+  icon_url?: string | null;
+  splash_url?: string | null;
 }
 
 export interface ItemSummary {
@@ -205,6 +207,8 @@ export interface AutoChampionDiffEntry {
   entity_key: string;
   entity_name: string;
   direction: 'BUFF' | 'NERF' | 'ADJUSTMENT';
+  icon_url?: string | null;
+  splash_url?: string | null;
   diff: ChampionPatchDiff;
 }
 
@@ -233,6 +237,7 @@ export interface AutoRuneDiffEntry {
   entity_key: string;
   entity_name: string;
   direction: 'BUFF' | 'NERF' | 'ADJUSTMENT';
+  icon_url?: string | null;
   diff: {
     rune_id: number;
     key: string;
@@ -260,24 +265,28 @@ export interface RunePageEntry {
   key: string;
   name: string;
   slot_index?: number;
+  icon_url?: string | null;
 }
 
 export interface FullRunePage {
   primary_tree: {
     key: string;
     name: string;
+    icon_url?: string | null;
     keystone: RunePageEntry;
     runes: RunePageEntry[];
   };
   secondary_tree: {
     key: string;
     name: string;
+    icon_url?: string | null;
     runes: RunePageEntry[];
   };
   stat_shards: {
     slot: string;
     key: string;
     label: string;
+    icon_url?: string | null;
   }[];
   synergy_notes: string[];
   stat_bonuses: Record<string, number>;
@@ -304,6 +313,7 @@ export interface RecommendedVariation {
     key: string;
     label: string;
     tree: string;
+    icon_url?: string | null;
   };
   rune_page?: FullRunePage;
   metrics: {
@@ -419,6 +429,8 @@ export interface PivotTreeReport {
 export interface RecommendBuildsReport {
   champion_key: string;
   champion_name: string;
+  champion_icon_url?: string | null;
+  champion_splash_url?: string | null;
   from_version: string;
   from_display_version?: string | null;
   to_version: string;
@@ -591,6 +603,8 @@ export interface ZeroDayCoreItem {
 export interface ZeroDayChampionEntry {
   champion_key: string;
   champion_name: string;
+  champion_icon_url?: string | null;
+  champion_splash_url?: string | null;
   role: RoleKey;
   role_label: string;
   kit_archetype_label: string;

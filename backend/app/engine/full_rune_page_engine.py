@@ -1,5 +1,10 @@
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.core.versioning import (
+    build_rune_icon_url,
+    build_rune_tree_icon_url,
+    build_stat_shard_icon_url,
+)
 from app.engine.game_rules import resolve_effective_rules
 
 # Season 16 (26.23) official Riot rune catalog used as an offline fallback when DB runes are omitted
@@ -344,6 +349,9 @@ class FullRunePageEngine:
         else:
             row3 = {"slot": "Defense", "key": "scaling_hp", "label": "+10–180 Scaling HP"}
 
+        for sh in (row1, row2, row3):
+            sh["icon_url"] = build_stat_shard_icon_url(sh["key"])
+
         return [row1, row2, row3]
 
     @classmethod
@@ -403,6 +411,7 @@ class FullRunePageEngine:
                     "key": best_r["key"],
                     "name": best_r["name"],
                     "slot_index": slot_idx,
+                    "icon_url": build_rune_icon_url(best_r["key"]),
                 }
             )
             if best_note and len(synergy_notes) < 3:
@@ -439,6 +448,7 @@ class FullRunePageEngine:
                     "key": r_obj["key"],
                     "name": r_obj["name"],
                     "slot_index": s_idx,
+                    "icon_url": build_rune_icon_url(r_obj["key"]),
                 }
             )
             if note and len(synergy_notes) < 4:
@@ -454,16 +464,19 @@ class FullRunePageEngine:
             "primary_tree": {
                 "key": primary_tree,
                 "name": primary_tree_name,
+                "icon_url": build_rune_tree_icon_url(primary_tree),
                 "keystone": {
                     "rune_id": ks_entry["rune_id"],
                     "key": ks_entry["key"],
                     "name": ks_entry["name"],
+                    "icon_url": build_rune_icon_url(ks_entry["key"]),
                 },
                 "runes": primary_minors,
             },
             "secondary_tree": {
                 "key": secondary_tree,
                 "name": sec_tree_name,
+                "icon_url": build_rune_tree_icon_url(secondary_tree),
                 "runes": secondary_runes,
             },
             "stat_shards": stat_shards,

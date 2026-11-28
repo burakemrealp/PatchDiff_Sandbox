@@ -57,7 +57,7 @@ interface ItemIconProps {
   name: string;
   gold?: number;
   stats?: Record<string, number>;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   highlight?: 'boot' | 'selected' | 'default';
 }
 
@@ -70,31 +70,34 @@ export function ItemIcon({
   highlight = 'default',
 }: ItemIconProps) {
   const { t } = useLanguage();
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = !iconUrl || failedSrc === iconUrl;
 
   const dims =
     size === 'sm'
       ? 'w-5 h-5 rounded'
-      : size === 'lg'
-        ? 'w-9 h-9 rounded-md'
-        : 'w-7 h-7 rounded-md';
+      : size === 'xl'
+        ? 'w-[52px] h-[52px] rounded-xl'
+        : size === 'lg'
+          ? 'w-10 h-10 rounded-lg'
+          : 'w-7 h-7 rounded-md';
 
   const border =
-    highlight === 'boot'
-      ? 'border-cyan-400/60'
-      : highlight === 'selected'
-        ? 'border-amber-400/70'
-        : 'border-slate-700/90';
+    highlight === 'selected'
+      ? 'border-2 border-amber-500 shadow-sm'
+      : highlight === 'boot'
+        ? 'border border-cyan-500/65'
+        : 'border border-slate-700/85';
 
   const tooltip = formatTooltip(t, name, gold, stats);
 
-  if (!iconUrl || failed) {
+  if (failed) {
     return (
       <span
         title={tooltip}
-        className={`${dims} border ${border} bg-slate-900 flex items-center justify-center shrink-0 text-slate-500`}
+        className={`${dims} ${border} bg-slate-900 flex items-center justify-center shrink-0 text-slate-500`}
       >
-        <Package className={size === 'sm' ? 'w-3 h-3' : 'w-4 h-4'} />
+        <Package className={size === 'sm' ? 'w-3 h-3' : size === 'xl' ? 'w-5 h-5' : 'w-4 h-4'} />
       </span>
     );
   }
@@ -105,8 +108,8 @@ export function ItemIcon({
       alt={name}
       title={tooltip}
       loading="lazy"
-      onError={() => setFailed(true)}
-      className={`${dims} border ${border} object-cover shrink-0 bg-slate-950 shadow-sm`}
+      onError={() => setFailedSrc(iconUrl)}
+      className={`${dims} ${border} object-cover shrink-0 bg-slate-950 shadow-sm`}
     />
   );
 }

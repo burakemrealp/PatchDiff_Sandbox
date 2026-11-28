@@ -20,6 +20,10 @@ export interface PolishTranslationDict {
   navSimTag: string;
   navSimShort: string;
   navSimTooltip: string;
+  allChampionsBtn: string;
+  recipeLabel: string;
+  baseItemLabel: string;
+  tabPowerCurve: string;
 }
 
 export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> = {
@@ -27,12 +31,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     themeSwitchToLight: 'Açık temaya geç',
     themeSwitchToDark: 'Koyu temaya geç',
     githubRepoTooltip: 'GitHub Açık Kaynak Deposu',
-    navBuildTitle: 'Akıllı Build & Rün',
+    navBuildTitle: 'Eşya & Rün',
     navBuildTag: 'ÖNERİ',
     navBuildShort: 'Maç durumuna özel eşya & rün',
     navBuildTooltip:
       'Şampiyonunu seç; oyunda önde veya geride olmana göre en güçlü 6 eşyayı, 9 rünü ve minyon eşiklerini anında gör.',
-    navRadarTitle: '0. Gün Meta Radarı',
+    navRadarTitle: '0. Gün Radarı',
     navRadarTag: 'CANLI',
     navRadarShort: 'Gizli bufflar & efsane testi',
     navRadarTooltip:
@@ -47,42 +51,50 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navSimShort: 'Seviye 1–20 kombo & EHP testi',
     navSimTooltip:
       'İstediğin eşya dizilimini veya özel yama notunu girerek Seviye 1–20 arası net hasar ve dayanıklılık eğrisini ölç.',
+    allChampionsBtn: 'Tüm Şampiyonlar',
+    recipeLabel: 'Tarif',
+    baseItemLabel: 'Temel Eşya',
+    tabPowerCurve: 'Seviye 1–18 Güç Eğrisi',
   },
   en: {
     themeSwitchToLight: 'Switch to light theme',
     themeSwitchToDark: 'Switch to dark theme',
     githubRepoTooltip: 'Open-Source GitHub Repository',
-    navBuildTitle: 'Smart Builds & Runes',
+    navBuildTitle: 'Builds & Runes',
     navBuildTag: 'COACH',
     navBuildShort: 'Items & 9 runes for any tempo',
     navBuildTooltip:
       'Pick your champion and see the strongest 6-item build, full 9-slot rune page, and minion thresholds whether ahead or behind.',
-    navRadarTitle: 'Day-0 Patch Radar',
+    navRadarTitle: 'Day-0 Radar',
     navRadarTag: 'META',
     navRadarShort: 'Hidden winners & mythbuster',
     navRadarTooltip:
       'Spot unlisted champions secretly buffed by item changes and catch deceptive paper buffs/nerfs on patch day.',
-    navDiffTitle: 'Patch Notes Feed',
+    navDiffTitle: 'Patch Notes',
     navDiffTag: 'LIVE DIFF',
     navDiffShort: 'Every champ, item & rune delta',
     navDiffTooltip:
       'Browse every verified champion, item, and rune change in the latest patch and test any setup in one click.',
-    navSimTitle: 'Damage Sandbox',
+    navSimTitle: 'Damage Lab',
     navSimTag: 'LAB',
     navSimShort: 'Lv 1–20 DPS & EHP curve test',
     navSimTooltip:
       'Mix any items or custom patch numbers to compare Level 1–20 burst, DPS, and survivability curves side by side.',
+    allChampionsBtn: 'All Champions',
+    recipeLabel: 'Recipe',
+    baseItemLabel: 'Base Item',
+    tabPowerCurve: 'Lv 1–18 Power Curve',
   },
   de: {
     themeSwitchToLight: 'Zum hellen Design wechseln',
     themeSwitchToDark: 'Zum dunklen Design wechseln',
     githubRepoTooltip: 'Open-Source-GitHub-Repository',
-    navBuildTitle: 'Smarte Builds & Runen',
+    navBuildTitle: 'Builds & Runen',
     navBuildTag: 'COACH',
     navBuildShort: 'Items & 9 Runen für jede Lage',
     navBuildTooltip:
       'Wähle deinen Champion und erhalte das beste 6-Item-Build, 9 Runen sowie Vasallen-Schwellenwerte für Rückstand oder Führung.',
-    navRadarTitle: 'Day-0 Meta-Radar',
+    navRadarTitle: 'Day-0 Radar',
     navRadarTag: 'META',
     navRadarShort: 'Geheime Gewinner & Mythen-Check',
     navRadarTooltip:
@@ -92,17 +104,21 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: 'Alle Champion- & Item-Updates',
     navDiffTooltip:
       'Sieh dir alle aktuellen Champion-, Item- und Runen-Änderungen übersichtlich an und teste sie direkt.',
-    navSimTitle: 'Schadens-Sandbox',
+    navSimTitle: 'Schadens-Labor',
     navSimTag: 'LABOR',
     navSimShort: 'Stufe 1–20 DPS & EHP-Kurve',
     navSimTooltip:
       'Kombiniere beliebige Items oder eigene Patch-Werte und vergleiche Schaden sowie Überlebenswerte bis Stufe 20.',
+    allChampionsBtn: 'Alle Champions',
+    recipeLabel: 'Rezept',
+    baseItemLabel: 'Basis-Item',
+    tabPowerCurve: 'Stufe 1–18 Kurve',
   },
   es: {
     themeSwitchToLight: 'Cambiar a tema claro',
     themeSwitchToDark: 'Cambiar a tema oscuro',
     githubRepoTooltip: 'Repositorio Open-Source en GitHub',
-    navBuildTitle: 'Builds y Runas IA',
+    navBuildTitle: 'Builds y Runas',
     navBuildTag: 'GUÍA',
     navBuildShort: 'Objetos y runas según partida',
     navBuildTooltip:
@@ -112,22 +128,26 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Ganadores ocultos y mitos',
     navRadarTooltip:
       'Detecta campeones beneficiados en secreto por cambios de objetos y desmonta buffs o nerfs engañosos.',
-    navDiffTitle: 'Resumen del Parche',
+    navDiffTitle: 'Notas del Parche',
     navDiffTag: 'EN VIVO',
     navDiffShort: 'Todos los cambios del parche',
     navDiffTooltip:
       'Explora todos los cambios de campeones, objetos y runas del último parche y pruébalos en un clic.',
-    navSimTitle: 'Simulador de Daño',
+    navSimTitle: 'Simulador',
     navSimTag: 'SANDBOX',
     navSimShort: 'Curva de daño y aguante Nv 1–20',
     navSimTooltip:
       'Combina objetos o notas personalizadas para medir tu burst, DPS y resistencia exacta de nivel 1 a 20.',
+    allChampionsBtn: 'Todos',
+    recipeLabel: 'Receta',
+    baseItemLabel: 'Objeto base',
+    tabPowerCurve: 'Curva Nv 1–18',
   },
   fr: {
     themeSwitchToLight: 'Passer au thème clair',
     themeSwitchToDark: 'Passer au thème sombre',
     githubRepoTooltip: 'Dépôt GitHub Open Source',
-    navBuildTitle: 'Builds & Runes IA',
+    navBuildTitle: 'Builds & Runes',
     navBuildTag: 'COACH',
     navBuildShort: 'Objets et runes selon l’avance',
     navBuildTooltip:
@@ -137,22 +157,26 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Gagnants cachés & mythes',
     navRadarTooltip:
       'Repérez dès le premier jour les champions renforcés indirectement par les objets et évitez les faux buffs.',
-    navDiffTitle: 'Résumé du Patch',
+    navDiffTitle: 'Notes de Patch',
     navDiffTag: 'DIRECT',
     navDiffShort: 'Tous les changements du patch',
     navDiffTooltip:
       'Consultez chaque changement de champion, objet et rune du dernier patch et lancez une simulation en un clic.',
-    navSimTitle: 'Simulateur Dégâts',
+    navSimTitle: 'Simulateur',
     navSimTag: 'LABO',
     navSimShort: 'Courbes Nv 1–20 DPS & survie',
     navSimTooltip:
       'Testez librement vos objets ou notes personnalisées et comparez vos courbes de burst, DPS et résistance.',
+    allChampionsBtn: 'Tous',
+    recipeLabel: 'Recette',
+    baseItemLabel: 'Objet de base',
+    tabPowerCurve: 'Courbe Nv 1–18',
   },
   it: {
     themeSwitchToLight: 'Passa al tema chiaro',
     themeSwitchToDark: 'Passa al tema scuro',
     githubRepoTooltip: 'Repository GitHub Open Source',
-    navBuildTitle: 'Build e Rune Smart',
+    navBuildTitle: 'Build e Rune',
     navBuildTag: 'COACH',
     navBuildShort: 'Oggetti e 9 rune su misura',
     navBuildTooltip:
@@ -162,7 +186,7 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Vincitori nascosti e falsi miti',
     navRadarTooltip:
       'Scopri i campioni potenziati indirettamente dagli oggetti ed evita i buff ingannevoli sin dal giorno della patch.',
-    navDiffTitle: 'Note della Patch',
+    navDiffTitle: 'Note Patch',
     navDiffTag: 'LIVE',
     navDiffShort: 'Tutte le modifiche della patch',
     navDiffTooltip:
@@ -172,12 +196,16 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navSimShort: 'Curve danni & EHP Lv 1–20',
     navSimTooltip:
       'Combina oggetti o note personalizzate per testare burst, DPS e resistenza reale dal livello 1 al 20.',
+    allChampionsBtn: 'Tutti',
+    recipeLabel: 'Ricetta',
+    baseItemLabel: 'Oggetto base',
+    tabPowerCurve: 'Curva Lv 1–18',
   },
   pt: {
     themeSwitchToLight: 'Mudar para tema claro',
     themeSwitchToDark: 'Mudar para tema escuro',
     githubRepoTooltip: 'Repositório Open Source no GitHub',
-    navBuildTitle: 'Builds & Runas IA',
+    navBuildTitle: 'Builds & Runas',
     navBuildTag: 'GUIA',
     navBuildShort: 'Itens e runas para cada ritmo',
     navBuildTooltip:
@@ -187,22 +215,26 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Vencedores ocultos e mitos',
     navRadarTooltip:
       'Descubra campeões fortalecidos indiretamente por itens e identifique buffs enganosos logo no dia do patch.',
-    navDiffTitle: 'Resumo do Patch',
+    navDiffTitle: 'Notas do Patch',
     navDiffTag: 'AO VIVO',
     navDiffShort: 'Mudanças de campeões e itens',
     navDiffTooltip:
       'Veja todas as alterações de campeões, itens e runas do patch atual e teste qualquer combinação em um clique.',
-    navSimTitle: 'Simulador de Dano',
+    navSimTitle: 'Simulador',
     navSimTag: 'LAB',
     navSimShort: 'Curvas de DPS e EHP Nv 1–20',
     navSimTooltip:
       'Monte combinações ou edite valores de patch para comparar burst, DPS e resistência do nível 1 ao 20.',
+    allChampionsBtn: 'Todos',
+    recipeLabel: 'Receita',
+    baseItemLabel: 'Item base',
+    tabPowerCurve: 'Curva Nv 1–18',
   },
   pl: {
     themeSwitchToLight: 'Przełącz na jasny motyw',
     themeSwitchToDark: 'Przełącz na ciemny motyw',
     githubRepoTooltip: 'Repozytorium Open Source GitHub',
-    navBuildTitle: 'Inteligentne Buildy',
+    navBuildTitle: 'Buildy & Runy',
     navBuildTag: 'COACH',
     navBuildShort: 'Przedmioty i runy na każdy stan',
     navBuildTooltip:
@@ -217,22 +249,26 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: 'Zmiany bohaterów i przedmiotów',
     navDiffTooltip:
       'Sprawdź wszystkie zmiany bohaterów, przedmiotów i run w najnowszym patchu i przetestuj je jednym kliknięciem.',
-    navSimTitle: 'Symulator Obrażeń',
+    navSimTitle: 'Symulator',
     navSimTag: 'LAB',
     navSimShort: 'Krzywe DPS i EHP Poz 1–20',
     navSimTooltip:
       'Łącz dowolne przedmioty lub własne notatki patcha i porównuj obrażenia oraz wytrzymałość do 20. poziomu.',
+    allChampionsBtn: 'Wszyscy',
+    recipeLabel: 'Przepis',
+    baseItemLabel: 'Przedmiot podstawowy',
+    tabPowerCurve: 'Krzywa Poz 1–18',
   },
   ru: {
     themeSwitchToLight: 'Включить светлую тему',
     themeSwitchToDark: 'Включить тёмную тему',
     githubRepoTooltip: 'Репозиторий Open Source на GitHub',
-    navBuildTitle: 'Умные Сборки и Руны',
+    navBuildTitle: 'Сборки и Руны',
     navBuildTag: 'ГИД',
     navBuildShort: 'Предметы и 9 рун под темп',
     navBuildTooltip:
       'Выберите чемпиона и получите лучшие 6 предметов, 9 рун и пороги зачистки волн для отставания или преимущества.',
-    navRadarTitle: 'Мета-Радар Дня 0',
+    navRadarTitle: 'Радар Дня 0',
     navRadarTag: 'МЕТА',
     navRadarShort: 'Скрытые фавориты и мифы',
     navRadarTooltip:
@@ -242,22 +278,26 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: 'Все правки чемпионов и вещей',
     navDiffTooltip:
       'Просматривайте все изменения чемпионов, предметов и рун последнего патча и тестируйте их в один клик.',
-    navSimTitle: 'Песочница Урона',
+    navSimTitle: 'Симулятор',
     navSimTag: 'ТЕСТ',
     navSimShort: 'Кривые DPS и EHP ур. 1–20',
     navSimTooltip:
       'Комбинируйте любые предметы или свои заметки патча для точного расчёта урона и живучести с 1 по 20 уровень.',
+    allChampionsBtn: 'Все чемпионы',
+    recipeLabel: 'Рецепт',
+    baseItemLabel: 'Базовый предмет',
+    tabPowerCurve: 'Кривая Ур. 1–18',
   },
   cs: {
     themeSwitchToLight: 'Přepnout na světlý motiv',
     themeSwitchToDark: 'Přepnout na tmavý motiv',
     githubRepoTooltip: 'Open-Source GitHub Repozitář',
-    navBuildTitle: 'Chytré Buildy & Runy',
+    navBuildTitle: 'Buildy & Runy',
     navBuildTag: 'RÁDCE',
     navBuildShort: 'Výbava a runy podle tempa hry',
     navBuildTooltip:
       'Vyberte šampiona a okamžitě uvidíte 6 nejlepších předmětů, 9 run a hranice poskoků při ztrátě i vedení.',
-    navRadarTitle: 'Meta Radar Den 0',
+    navRadarTitle: 'Radar Den 0',
     navRadarTag: 'META',
     navRadarShort: 'Skrytí vítězové a boření mýtů',
     navRadarTooltip:
@@ -267,17 +307,21 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: 'Všechny změny šampionů a věcí',
     navDiffTooltip:
       'Prohlédněte si všechny změny šampionů, předmětů a run posledního patche a otestujte je jedním kliknutím.',
-    navSimTitle: 'Simulátor Poškození',
+    navSimTitle: 'Simulátor',
     navSimTag: 'LAB',
     navSimShort: 'Křivky DPS a EHP Úr. 1–20',
     navSimTooltip:
       'Sestavte si libovolné předměty nebo vlastní hodnoty patche a porovnejte poškození a odolnost do 20. úrovně.',
+    allChampionsBtn: 'Všichni',
+    recipeLabel: 'Recept',
+    baseItemLabel: 'Základní předmět',
+    tabPowerCurve: 'Křivka Úr. 1–18',
   },
   el: {
     themeSwitchToLight: 'Αλλαγή σε φωτεινό θέμα',
     themeSwitchToDark: 'Αλλαγή σε σκοτεινό θέμα',
     githubRepoTooltip: 'Αποθετήριο Open Source στο GitHub',
-    navBuildTitle: 'Έξυπνα Builds & Ρούνοι',
+    navBuildTitle: 'Builds & Ρούνοι',
     navBuildTag: 'ΟΔΗΓΟΣ',
     navBuildShort: 'Αντικείμενα & 9 ρούνοι ανά ροή',
     navBuildTooltip:
@@ -292,22 +336,26 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: 'Όλες οι αλλαγές ηρώων & ειδών',
     navDiffTooltip:
       'Δες κάθε αλλαγή σε ήρωες, αντικείμενα και ρούνους του τελευταίου patch και δοκίμασέ τη με ένα κλικ.',
-    navSimTitle: 'Εργαστήριο Ζημιάς',
+    navSimTitle: 'Εργαστήριο',
     navSimTag: 'LAB',
     navSimShort: 'Καμπύλες DPS & EHP Επ. 1–20',
     navSimTooltip:
       'Συνδύασε αντικείμενα ή δικά σου νούμερα patch για να μετρήσεις burst, DPS και αντοχή από το Επίπεδο 1 έως το 20.',
+    allChampionsBtn: 'Όλοι οι Ήρωες',
+    recipeLabel: 'Συνταγή',
+    baseItemLabel: 'Βασικό αντικείμενο',
+    tabPowerCurve: 'Καμπύλη Επ. 1–18',
   },
   hu: {
     themeSwitchToLight: 'Váltás világos témára',
     themeSwitchToDark: 'Váltás sötét témára',
     githubRepoTooltip: 'Nyílt forráskódú GitHub tárhely',
-    navBuildTitle: 'Okos Buildek és Rúnák',
+    navBuildTitle: 'Buildek és Rúnák',
     navBuildTag: 'EDZŐ',
     navBuildShort: 'Tárgyak és 9 rúna helyzethez',
     navBuildTooltip:
       'Válassz hőst, és azonnal lásd a legjobb 6 tárgyat, 9 rúnát és minion-küszöböket előnyben vagy hátrányban.',
-    navRadarTitle: '0. Napi Meta Radar',
+    navRadarTitle: '0. Napi Radar',
     navRadarTag: 'META',
     navRadarShort: 'Rejtett nyertesek és tévhitek',
     navRadarTooltip:
@@ -317,17 +365,21 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: 'Minden hős- és tárgyváltozás',
     navDiffTooltip:
       'Böngészd át az új patch összes hős-, tárgy- és rúnaparaméterét, és teszteld őket egyetlen kattintással.',
-    navSimTitle: 'Sebzés Szimulátor',
+    navSimTitle: 'Szimulátor',
     navSimTag: 'LABOR',
     navSimShort: '1–20. szintű DPS és EHP görbe',
     navSimTooltip:
       'Állíts össze saját tárgyakat vagy egyéni patch-értékeket a sebzés és túlélőképesség pontos összehasonlításához.',
+    allChampionsBtn: 'Összes hős',
+    recipeLabel: 'Recept',
+    baseItemLabel: 'Alap tárgy',
+    tabPowerCurve: '1–18. Szint Görbe',
   },
   ro: {
     themeSwitchToLight: 'Comută la tema luminoasă',
     themeSwitchToDark: 'Comută la tema întunecată',
     githubRepoTooltip: 'Depozit Open Source pe GitHub',
-    navBuildTitle: 'Builduri & Rune Smart',
+    navBuildTitle: 'Builduri & Rune',
     navBuildTag: 'GHID',
     navBuildShort: 'Obiecte și rune după ritm',
     navBuildTooltip:
@@ -342,17 +394,21 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: 'Toate schimbările din patch',
     navDiffTooltip:
       'Explorează toate modificările de campioni, obiecte și rune din ultimul patch și testează-le cu un clic.',
-    navSimTitle: 'Simulator Daune',
+    navSimTitle: 'Simulator',
     navSimTag: 'LAB',
     navSimShort: 'Curbe DPS și EHP Nv 1–20',
     navSimTooltip:
       'Combină orice obiecte sau valori proprii pentru a măsura exact burst-ul, DPS-ul și supraviețuirea.',
+    allChampionsBtn: 'Toți',
+    recipeLabel: 'Rețetă',
+    baseItemLabel: 'Obiect de bază',
+    tabPowerCurve: 'Curbă Nv 1–18',
   },
   ar: {
     themeSwitchToLight: 'التبديل إلى الوضع الفاتح',
     themeSwitchToDark: 'التبديل إلى الوضع الداكن',
     githubRepoTooltip: 'مستودع GitHub مفتوح المصدر',
-    navBuildTitle: 'أبنية ورونز ذكية',
+    navBuildTitle: 'العناصر والرونز',
     navBuildTag: 'مدرب',
     navBuildShort: 'عناصر و9 رونز حسب إيقاع اللعب',
     navBuildTooltip:
@@ -372,17 +428,21 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navSimShort: 'منحنى الضرر والتحمل 1–20',
     navSimTooltip:
       'اجمع أي عناصر أو أرقام تحديث مخصصة لمقارنة ضرر الانفجار والضرر المستمر والتحمل حتى المستوى 20.',
+    allChampionsBtn: 'كل الأبطال',
+    recipeLabel: 'الوصفة',
+    baseItemLabel: 'عنصر أساسي',
+    tabPowerCurve: 'منحنى القوة 1–18',
   },
   ja: {
     themeSwitchToLight: 'ライトテーマに切替',
     themeSwitchToDark: 'ダークテーマに切替',
     githubRepoTooltip: 'GitHub オープンソース',
-    navBuildTitle: '最適ビルド＆ルーン',
+    navBuildTitle: 'ビルド＆ルーン',
     navBuildTag: 'コーチ',
     navBuildShort: '有利・劣勢に応じた6枠＋9ルーン',
     navBuildTooltip:
       'チャンピオンを選ぶだけで、試合展開（優勢/劣勢）に最適な6アイテム・9ルーン・ミニオン処理ラインが即座に分かります。',
-    navRadarTitle: '初日メタレーダー',
+    navRadarTitle: '初日レーダー',
     navRadarTag: 'メタ',
     navRadarShort: '隠れた勝者＆見かけ倒し検証',
     navRadarTooltip:
@@ -392,97 +452,113 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navDiffShort: '全チャンピオン＆装備差分',
     navDiffTooltip:
       '最新パッチのチャンピオン・アイテム・ルーン変更点を一覧で確認し、ワンクリックでシミュレーターへ送れます。',
-    navSimTitle: 'ダメージ検証ラボ',
+    navSimTitle: 'ダメージ検証',
     navSimTag: 'ラボ',
     navSimShort: 'Lv1–20 火力・耐久カーブ検証',
     navSimTooltip:
       '好きなアイテム構成やパッチ数値を組み合わせて、Lv1〜20の実戦ダメージと耐久力をグラフで比較できます。',
+    allChampionsBtn: '全チャンピオン',
+    recipeLabel: '素材',
+    baseItemLabel: '基本アイテム',
+    tabPowerCurve: 'Lv 1–18 成長曲線',
   },
   ko: {
     themeSwitchToLight: '라이트 테마로 전환',
     themeSwitchToDark: '다크 테마로 전환',
     githubRepoTooltip: 'GitHub 오픈소스 저장소',
-    navBuildTitle: '스마트 빌드 & 룬',
+    navBuildTitle: '빌드 & 룬',
     navBuildTag: '코치',
     navBuildShort: '유리·불리 상황별 6코어 & 9룬',
     navBuildTooltip:
       '챔피언을 고르면 현재 유리·불리 흐름에 맞춘 최적 6아이템, 9슬롯 룬, 미니언 원콤 기준까지 바로 확인합니다.',
-    navRadarTitle: '0일차 메타 레이더',
+    navRadarTitle: '0일차 레이더',
     navRadarTag: '메타',
     navRadarShort: '숨은 수혜자 & 함정 패치 검증',
     navRadarTooltip:
       '패치 노트에 없지만 아이템 변화로 강해진 챔피언과 숫자에 속기 쉬운 거짓 버프·너프를 첫날에 잡아냅니다.',
-    navDiffTitle: '패치 변경 요약',
+    navDiffTitle: '패치 요약',
     navDiffTag: '실시간',
     navDiffShort: '챔피언·아이템·룬 변경점',
     navDiffTooltip:
       '최신 패치의 모든 챔피언, 아이템, 룬 수치 변화를 한눈에 필터링하고 클릭 한 번으로 시뮬레이션합니다.',
-    navSimTitle: '데미지 시뮬레이터',
+    navSimTitle: '시뮬레이터',
     navSimTag: '실험실',
     navSimShort: '레벨 1–20 폭딜·DPS·EHP 곡선',
     navSimTooltip:
       '원하는 아이템이나 커스텀 패치 수치를 조합해 레벨 1~20 구간별 실제 피해량과 생존력을 비교해 보세요.',
+    allChampionsBtn: '모든 챔피언',
+    recipeLabel: '조합식',
+    baseItemLabel: '기본 아이템',
+    tabPowerCurve: '레벨 1–18 성장 곡선',
   },
   'zh-TW': {
     themeSwitchToLight: '切換淺色主題',
     themeSwitchToDark: '切換深色主題',
     githubRepoTooltip: 'GitHub 開源專案庫',
-    navBuildTitle: '智慧出裝與符文',
+    navBuildTitle: '出裝與符文',
     navBuildTag: '教練',
     navBuildShort: '順逆風最佳六件裝與九符文',
     navBuildTooltip:
       '選擇英雄即可依順風或逆風局勢，查看最強六件神裝、完整九格符文與遠程兵斬殺線。',
-    navRadarTitle: '零日版本雷達',
+    navRadarTitle: '零日雷達',
     navRadarTag: '版本',
     navRadarShort: '隱藏贏家與假改動破解',
     navRadarTooltip:
       '在版本第一天揪出因裝備改動而暗中變強的英雄，以及表面加強實則削弱的陷阱改動。',
-    navDiffTitle: '版本改動總覽',
+    navDiffTitle: '版本改動',
     navDiffTag: '即時資料',
     navDiffShort: '全英雄、裝備與符文差異',
     navDiffTooltip:
       '一站瀏覽最新版本的英雄、裝備與符文數值變動，並可一鍵送入傷害模擬器驗證。',
-    navSimTitle: '傷害模擬實驗室',
+    navSimTitle: '傷害模擬器',
     navSimTag: '實驗室',
     navSimShort: 'Lv 1–20 輸出與坦度曲線',
     navSimTooltip:
       '自由搭配裝備或貼上自訂改動數值，精準比較 1 至 20 級的爆發、持續輸出與有效生命曲線。',
+    allChampionsBtn: '全部英雄',
+    recipeLabel: '合成公式',
+    baseItemLabel: '基礎裝備',
+    tabPowerCurve: 'Lv 1–18 強度曲線',
   },
   th: {
     themeSwitchToLight: 'สลับเป็นธีมสว่าง',
     themeSwitchToDark: 'สลับเป็นธีมมืด',
     githubRepoTooltip: 'คลังโค้ดโอเพนซอร์ส GitHub',
-    navBuildTitle: 'บิลด์และรูนอัจฉริยะ',
+    navBuildTitle: 'บิลด์ & รูน',
     navBuildTag: 'โค้ช',
     navBuildShort: 'ไอเทมและ 9 รูนตามจังหวะเกม',
     navBuildTooltip:
       'เลือกแชมเปียนของคุณแล้วดูชุดไอเทม 6 ชิ้น รูนครบ 9 ช่อง และเกณฑ์เคลียร์เวฟได้ทันทีไม่ว่าจะนำหรือเสียเปรียบ',
-    navRadarTitle: 'เรดาร์เมต้าวันแรก',
+    navRadarTitle: 'เรดาร์วันแรก',
     navRadarTag: 'เมต้า',
     navRadarShort: 'ตัวเก่งลับ & จับผิดบัฟปลอม',
     navRadarTooltip:
       'ค้นหาแชมเปียนที่เก่งขึ้นทางอ้อมจากไอเทมใหม่ และจับผิดบัฟหรือเนิร์ฟที่หลอกตาตั้งแต่วันแรกของแพตช์',
-    navDiffTitle: 'สรุปแพตช์ล่าสุด',
+    navDiffTitle: 'สรุปแพตช์',
     navDiffTag: 'ข้อมูลสด',
     navDiffShort: 'ความเปลี่ยนแปลงแชมเปียน/ไอเทม',
     navDiffTooltip:
       'ดูรายการปรับสมดุลแชมเปียน ไอเทม และรูนทั้งหมดในแพตช์ล่าสุด แล้วส่งไปจำลองดาเมจได้ในคลิกเดียว',
-    navSimTitle: 'ห้องจำลองดาเมจ',
+    navSimTitle: 'จำลองดาเมจ',
     navSimTag: 'แซนด์บ็อกซ์',
     navSimShort: 'กราฟ DPS & ความอึด Lv 1–20',
     navSimTooltip:
       'จัดเซ็ตไอเทมหรือใส่ตัวเลขแพตช์เองเพื่อเทียบดาเมจเบิร์สต์ DPS และความอึดตั้งแต่เลเวล 1 ถึง 20',
+    allChampionsBtn: 'ทั้งหมด',
+    recipeLabel: 'สูตรผสม',
+    baseItemLabel: 'ไอเทมหลัก',
+    tabPowerCurve: 'กราฟพลัง Lv 1–18',
   },
   vi: {
     themeSwitchToLight: 'Chuyển sang giao diện sáng',
     themeSwitchToDark: 'Chuyển sang giao diện tối',
     githubRepoTooltip: 'Mã nguồn mở trên GitHub',
-    navBuildTitle: 'Trang Bị & Ngọc AI',
+    navBuildTitle: 'Trang Bị & Ngọc',
     navBuildTag: 'HUẤN LUYỆN',
     navBuildShort: 'Đồ & 9 ngọc chuẩn theo thế trận',
     navBuildTooltip:
       'Chọn tướng để xem ngay bộ 6 trang bị tối ưu, bảng 9 ngọc và ngưỡng dọn lính dù đang dẫn trước hay thua thiệt.',
-    navRadarTitle: 'Radar Meta Ngày 0',
+    navRadarTitle: 'Radar Ngày 0',
     navRadarTag: 'META',
     navRadarShort: 'Tướng mạnh ngầm & giải ảo buff',
     navRadarTooltip:
@@ -497,17 +573,21 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navSimShort: 'Biểu đồ DPS & độ trâu Cấp 1–20',
     navSimTooltip:
       'Tự phối hợp trang bị hoặc thông số chỉnh sửa để so sánh chính xác dồn sát thương, DPS và chống chịu từ cấp 1 đến 20.',
+    allChampionsBtn: 'Tất cả tướng',
+    recipeLabel: 'Công thức',
+    baseItemLabel: 'Trang bị gốc',
+    tabPowerCurve: 'Biểu Đồ Cấp 1–18',
   },
   id: {
     themeSwitchToLight: 'Beralih ke tema terang',
     themeSwitchToDark: 'Beralih ke tema gelap',
     githubRepoTooltip: 'Repositori Open-Source GitHub',
-    navBuildTitle: 'Build & Rune Cerdas',
+    navBuildTitle: 'Build & Rune',
     navBuildTag: 'PELATIH',
     navBuildShort: 'Item & 9 rune sesuai kondisi game',
     navBuildTooltip:
       'Pilih champion-mu dan langsung lihat 6 item terbaik, halaman 9 rune, serta batas waveclear baik saat unggul maupun tertinggal.',
-    navRadarTitle: 'Radar Meta Hari-0',
+    navRadarTitle: 'Radar Hari-0',
     navRadarTag: 'META',
     navRadarShort: 'Juara tersembunyi & cek mitos',
     navRadarTooltip:
@@ -522,5 +602,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navSimShort: 'Kurva DPS & EHP Lv 1–20',
     navSimTooltip:
       'Padukan item atau angka patch kustom untuk membandingkan burst, DPS, dan daya tahan secara akurat dari level 1 hingga 20.',
+    allChampionsBtn: 'Semua Champion',
+    recipeLabel: 'Resep',
+    baseItemLabel: 'Item dasar',
+    tabPowerCurve: 'Kurva Lv 1–18',
   },
 };
