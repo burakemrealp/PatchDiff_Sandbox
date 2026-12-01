@@ -1,11 +1,11 @@
-import { CloudDownload, Loader2, RefreshCw } from 'lucide-react';
+import { Loader2, RefreshCw } from 'lucide-react';
 import type {
   AutoChampionDiffEntry,
   AutoItemDiffEntry,
   AutoRuneDiffEntry,
   LatestPatchInfo,
 } from '../types/api';
-import { ChampionAvatar, RuneEmblem } from './GameAssets';
+import { ChampionAvatar, RuneEmblem, SectionAccentBar } from './GameAssets';
 import { ItemIcon } from './ItemIcon';
 import { resolveRuneIconUrl } from '../utils/riotAssets';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -43,8 +43,8 @@ export function AutoPatchPanel({
   return (
     <section className="clean-card rounded-2xl p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <CloudDownload className="w-5 h-5 text-cyan-400" />
+        <div className="flex items-center gap-2.5">
+          <SectionAccentBar />
           <div>
             <h2 className="text-base font-semibold text-white">{t.autoPatchHeading}</h2>
             {latestPatch ? (

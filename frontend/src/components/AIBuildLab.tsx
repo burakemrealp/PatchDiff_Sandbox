@@ -71,6 +71,8 @@ interface AIBuildLabProps {
   gameState: GameStateKey;
   onChangeGameState: (state: GameStateKey) => void;
   onSelectAndGenerateState: (state: GameStateKey) => void;
+  offMeta?: boolean;
+  onToggleOffMeta?: () => void;
   isGenerating: boolean;
   response: RecommendBuildsResponse | null;
   simResponse: SimulateResponse | null;
@@ -122,6 +124,8 @@ export function AIBuildLab({
   gameState,
   onChangeGameState,
   onSelectAndGenerateState,
+  offMeta = false,
+  onToggleOffMeta,
   isGenerating,
   response,
   simResponse,
@@ -436,7 +440,7 @@ export function AIBuildLab({
       .runPveLab({
         champion_key: report.champion_key,
         item_ids: activeVariation.items.map((it) => it.item_id),
-        keystone_key: activeVariation.keystone.key,
+        keystone_key: activeVariation.rune_page ? activeVariation.keystone.key : null,
         role: resolvedRole,
         game_map: resolvedMap,
         game_state: resolvedState,
@@ -537,13 +541,20 @@ export function AIBuildLab({
   useEffect(() => {
     if (!activeHoveredSpell) return;
     const clear = () => setHoveredSpell(null);
+    const onDocPointerDown = (e: PointerEvent) => {
+      if (!(e.target instanceof Element && e.target.closest('[data-spell-tile="true"]'))) {
+        setHoveredSpell(null);
+      }
+    };
     window.addEventListener('scroll', clear, true);
     window.addEventListener('resize', clear);
     window.addEventListener('blur', clear);
+    document.addEventListener('pointerdown', onDocPointerDown);
     return () => {
       window.removeEventListener('scroll', clear, true);
       window.removeEventListener('resize', clear);
       window.removeEventListener('blur', clear);
+      document.removeEventListener('pointerdown', onDocPointerDown);
     };
   }, [activeHoveredSpell]);
 
@@ -614,6 +625,7 @@ export function AIBuildLab({
   const mapsList: { key: MapKey; label: string }[] = [
     { key: 'sr', label: t.mapSr },
     { key: 'aram', label: t.mapAram },
+    { key: 'aram_mayhem', label: t.mapAramMayhem },
     { key: 'swiftplay', label: t.mapSwiftplay },
   ];
 
@@ -821,6 +833,13 @@ export function AIBuildLab({
                       onHoverEnd={() =>
                         setHoveredSpell((prev) => (prev?.slot === sp.slot ? null : prev))
                       }
+                      onTouchInspect={(rect) =>
+                        setHoveredSpell((prev) =>
+                          prev?.championKey === selectedChampionKey && prev?.slot === sp.slot
+                            ? null
+                            : { championKey: selectedChampionKey, slot: sp.slot, rect }
+                        )
+                      }
                     />
                   ))}
                 </div>
@@ -828,9 +847,9 @@ export function AIBuildLab({
             </div>
           </div>
 
-          {/* RIGHT FOREGROUND: Clean Map + Role + Game State Controls */}
+          {/* RIGHT FOREGROUND: Clean Map + Role + Game State + Off-Meta Controls */}
           <div className="flex flex-col sm:items-end gap-2 shrink-0 text-xs font-medium">
-            <div className="inline-flex rounded-xl clean-soft p-1 gap-1 self-start sm:self-end">
+            <div className="inline-flex flex-wrap rounded-xl clean-soft p-1 gap-1 self-start sm:self-end">
               {mapsList.map((m) => (
                 <button
                   key={m.key}
@@ -842,12 +861,12 @@ export function AIBuildLab({
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {m.label.split(' ')[0]}
+                  {m.key === 'aram_mayhem' ? m.label : m.label.split(' ')[0]}
                 </button>
               ))}
             </div>
 
-            {selectedMap !== 'aram' && (
+            {selectedMap !== 'aram' && selectedMap !== 'aram_mayhem' && (
               <div className="inline-flex flex-wrap rounded-xl clean-soft p-1 gap-0.5 self-start sm:self-end">
                 {rolesList.map((r) => (
                   <button
@@ -870,21 +889,38 @@ export function AIBuildLab({
               </div>
             )}
 
-            <div className="inline-flex rounded-xl clean-soft p-1 gap-1 self-start sm:self-end">
-              {gameStatesList.map((gs) => (
+            <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-end">
+              <div className="inline-flex rounded-xl clean-soft p-1 gap-1">
+                {gameStatesList.map((gs) => (
+                  <button
+                    key={gs.key}
+                    type="button"
+                    onClick={() => onChangeGameState(gs.key)}
+                    className={`px-3 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                      gameState === gs.key
+                        ? 'bg-amber-500 text-slate-950 font-semibold'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {gs.label}
+                  </button>
+                ))}
+              </div>
+
+              {onToggleOffMeta && (
                 <button
-                  key={gs.key}
                   type="button"
-                  onClick={() => onChangeGameState(gs.key)}
-                  className={`px-3 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ${
-                    gameState === gs.key
-                      ? 'bg-amber-500 text-slate-950 font-semibold'
-                      : 'text-slate-400 hover:text-slate-200'
+                  onClick={onToggleOffMeta}
+                  aria-pressed={offMeta}
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer whitespace-nowrap ${
+                    offMeta
+                      ? 'border-cyan-500/60 bg-cyan-500/15 text-cyan-300'
+                      : 'clean-soft border-transparent text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {gs.label}
+                  {t.offMetaLabel}
                 </button>
-              ))}
+              )}
             </div>
           </div>
         </div>
@@ -954,17 +990,17 @@ export function AIBuildLab({
                 </div>
               </div>
 
-              {/* 6-7 Official Item Progression Row */}
-              <div className="overflow-x-auto no-scrollbar py-1">
-                <div className="flex items-start justify-between gap-1.5 min-w-[500px]">
+              {/* 6-7 Official Item Progression Row (Mobile 3-col Grid -> Desktop Progression) */}
+              <div className="py-1">
+                <div className="grid grid-cols-3 sm:flex sm:items-start sm:justify-between gap-3 sm:gap-1.5">
                   {activeItems.map((it, idx) => {
                     const isSelected = idx === safeItemIdx;
                     return (
-                      <div key={`${it.item_id}-${idx}`} className="flex items-center gap-1 flex-1">
+                      <div key={`${it.item_id}-${idx}`} className="flex items-center gap-1 sm:flex-1 min-w-0">
                         <button
                           type="button"
                           onClick={() => setSelectedItemIdx(idx)}
-                          className="w-full flex flex-col items-center gap-1.5 text-center cursor-pointer group"
+                          className="w-full flex flex-col items-center gap-1.5 text-center cursor-pointer group min-w-0"
                         >
                           <div
                             className={`transition-transform ${
@@ -990,13 +1026,35 @@ export function AIBuildLab({
                           </span>
                         </button>
                         {idx < activeItems.length - 1 && (
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-500 -mt-8 shrink-0" />
+                          <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-slate-500 -mt-8 shrink-0" />
                         )}
                       </div>
                     );
                   })}
                 </div>
               </div>
+
+              {report.lane_plan && (
+                <div className="pt-2.5 border-t clean-divider flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="inline-flex items-center gap-2 min-w-0">
+                    <span className="text-[11px] text-slate-400 shrink-0">{t.starterLabel}:</span>
+                    <ItemIcon
+                      iconUrl={report.lane_plan.starter_icon_url}
+                      name={report.lane_plan.starter_name}
+                      size="sm"
+                    />
+                    <span className="font-medium text-slate-200 truncate">
+                      {report.lane_plan.starter_name}
+                    </span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 shrink-0">
+                    <span className="text-[11px] text-slate-400">{t.skillOrderLabel}:</span>
+                    <span className="font-mono font-bold text-amber-400 clean-soft px-2 py-0.5 rounded-md">
+                      {report.lane_plan.skill_order}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Calm 1-Line Item & Official Shop Recipe Caption */}
               {selectedItem && (
@@ -1202,6 +1260,74 @@ export function AIBuildLab({
                     </div>
                   </div>
                 </>
+              ) : activeVariation.mayhem_augments ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1 min-w-0">
+                      <h3 className="text-base font-bold text-white">
+                        {t.mayhemAugmentsHeading}
+                      </h3>
+                      <p className="text-xs text-slate-400 leading-relaxed">
+                        {activeVariation.mayhem_augments.rules_note || t.mayhemNoRunesNotice}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-[11px] font-mono text-amber-400 clean-soft px-2 py-0.5 rounded-md">
+                      {t.levelShort} 1 · 3 · 7 · 11 · 15
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {activeVariation.mayhem_augments.slots.map((slot) => {
+                      const rarityBadgeClass =
+                        slot.rarity === 'Prismatic'
+                          ? 'border-fuchsia-400/50 bg-fuchsia-500/15 text-fuchsia-300'
+                          : slot.rarity === 'Gold'
+                            ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
+                            : 'border-slate-400/50 bg-slate-500/15 text-slate-200';
+                      return (
+                        <div
+                          key={`${slot.augment_id}-${slot.unlock_level}`}
+                          className="clean-soft rounded-xl p-2.5 flex items-start gap-3"
+                        >
+                          <div className="w-9 h-9 rounded-lg border border-slate-700/80 bg-slate-950 shrink-0 overflow-hidden flex items-center justify-center">
+                            {slot.icon_url ? (
+                              <img
+                                src={slot.icon_url}
+                                alt={slot.name}
+                                loading="lazy"
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <span className="text-[10px] font-mono font-bold text-amber-400">
+                                {t.levelShort}{slot.unlock_level}
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex flex-wrap items-center justify-between gap-1.5">
+                              <span className="text-xs font-bold text-white truncate">
+                                {slot.name}
+                              </span>
+                              <div className="inline-flex items-center gap-1.5 shrink-0">
+                                <span className="text-[10px] font-mono text-slate-400">
+                                  {t.levelShort} {slot.unlock_level}
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${rarityBadgeClass}`}
+                                >
+                                  {slot.rarity}
+                                </span>
+                              </div>
+                            </div>
+                            <p className="text-[11px] text-slate-400 leading-snug">
+                              {slot.reason}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               ) : (
                 <div className="text-xs text-slate-400">{activeVariation.keystone.label}</div>
               )}
@@ -1246,7 +1372,7 @@ export function AIBuildLab({
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    {tg.label.split(' ')[0]}
+                    {tg.label}
                   </button>
                 ))}
               </div>

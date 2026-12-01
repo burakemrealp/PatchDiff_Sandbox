@@ -39,7 +39,7 @@ def test_localize_game_context_and_target_labels():
     assert gc_back_tr["role_label"] == "Orta Koridor (Mid)"
     assert gc_back_tr["map_label"] == "Sihirdar Vadisi (5v5)"
 
-    assert localize_target_label("tank", "ko_KR") == "하드 탱커"
+    assert localize_target_label("tank", "ko_KR") == "탱커"
     assert localize_target_label("squishy", "ja_JP") == "柔らかい敵"
     assert localize_target_label("bruiser", "ar_AE") == "مقاتل"
 

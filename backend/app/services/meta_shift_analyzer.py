@@ -107,9 +107,10 @@ class MetaShiftAnalyzer:
         game_map: str = "sr",
         game_state: str = "even",
         db_runes: Optional[List[Dict[str, Any]]] = None,
+        off_meta: bool = False,
     ) -> Dict[str, Any]:
-        """Produces a full 6/7-item + full rune page meta shift report across two patch snapshots."""
-        # 1. Generate 3 full builds + full rune pages (Burst, DPS, Balanced) for the new patch
+        """Produces a full 6/7-item + full rune page (or 5 ARAM: Mayhem augments) meta shift report."""
+        # 1. Generate 3 full builds + full rune pages / Mayhem augments for the new patch
         new_opt = BuildOptimizerEngine.optimize_builds(
             champion_key=champion_key,
             base_stats=new_base_stats,
@@ -123,6 +124,8 @@ class MetaShiftAnalyzer:
             game_map=game_map,
             game_state=game_state,
             db_runes=db_runes,
+            off_meta=off_meta,
+            patch_version=to_version,
         )
         game_context = new_opt["game_context"]
         resolved_role = game_context["role"]
@@ -141,6 +144,8 @@ class MetaShiftAnalyzer:
             db_runes=db_runes,
             beam_width=3,
             top_pool_size=10,
+            off_meta=off_meta,
+            patch_version=from_version,
         )
 
         old_items_by_id = {str(i["item_id"]): i for i in old_items}
@@ -180,7 +185,7 @@ class MetaShiftAnalyzer:
                 base_stats=new_base_stats,
                 abilities=new_abilities,
                 items=mapped_new_items,
-                keystone_key=old_base_ks,
+                keystone_key=old_base_ks if old_baseline_var.get("rune_page") else None,
                 target_profile_key=target_profile_key,
                 role=resolved_role,
                 game_map=game_map,
@@ -283,7 +288,7 @@ class MetaShiftAnalyzer:
         for idx, v in enumerate(enriched_variations, start=1):
             v["rank"] = idx
 
-        filtered_for_pivot = filter_candidate_items(new_items, profile)
+        filtered_for_pivot = filter_candidate_items(new_items, profile, game_map=game_map)
         pivot_bundle = GameStatePivotEngine.audit_traps_and_build_pivot_tree(
             champion_key=champion_key,
             base_stats=new_base_stats,
@@ -314,6 +319,7 @@ class MetaShiftAnalyzer:
             "winrate_trap_warnings": pivot_bundle["winrate_trap_warnings"],
             "pivot_tree": pivot_bundle,
             "profile": profile,
+            "lane_plan": new_opt.get("lane_plan"),
             "champion_changed_in_patch": champion_patch_diff is not None,
             "champion_patch_diff": champion_patch_diff,
             "old_meta_baseline": old_baseline_info,
@@ -330,6 +336,7 @@ class MetaShiftAnalyzer:
         role: Optional[str] = None,
         game_map: str = "sr",
         game_state: str = "even",
+        off_meta: bool = False,
     ) -> Dict[str, Any]:
         """Loads the latest two patch snapshots and runes from PostgreSQL to run MetaShiftAnalyzer."""
         if to_version:
@@ -412,4 +419,5 @@ class MetaShiftAnalyzer:
             game_map=game_map,
             game_state=game_state,
             db_runes=db_runes or None,
+            off_meta=off_meta,
         )

@@ -2,6 +2,19 @@ import { useState } from 'react';
 import type { RoleKey } from '../types/api';
 import { resolveChampionIconUrl } from '../utils/riotAssets';
 
+export const USE_SECTION_ACCENT_BAR = true;
+
+export function SectionAccentBar() {
+  if (!USE_SECTION_ACCENT_BAR) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="shrink-0 w-[3px] h-4 bg-amber-500 inline-block"
+      style={{ clipPath: 'polygon(0 2px, 100% 0, 100% calc(100% - 2px), 0 100%)' }}
+    />
+  );
+}
+
 interface ChampionAvatarProps {
   championKey: string;
   name: string;
@@ -88,6 +101,7 @@ interface SpellTileProps {
   isHovered?: boolean;
   onHoverStart?: (rect: SpellHoverRect) => void;
   onHoverEnd?: () => void;
+  onTouchInspect?: (rect: SpellHoverRect) => void;
 }
 
 export function SpellTile({
@@ -98,6 +112,7 @@ export function SpellTile({
   isHovered = false,
   onHoverStart,
   onHoverEnd,
+  onTouchInspect,
 }: SpellTileProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showFallback = !iconUrl || failedSrc === iconUrl;
@@ -115,9 +130,24 @@ export function SpellTile({
   return (
     <div
       role="img"
+      data-spell-tile="true"
       aria-label={`${slot} — ${name}`}
-      onMouseEnter={(e) => onHoverStart?.(e.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => onHoverEnd?.()}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'touch') {
+          onHoverStart?.(e.currentTarget.getBoundingClientRect());
+        }
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== 'touch') {
+          onHoverEnd?.();
+        }
+      }}
+      onPointerUp={(e) => {
+        // Only touch taps toggle preview on mobile; mouse clicks stay strictly non-sticky
+        if (e.pointerType === 'touch') {
+          onTouchInspect?.(e.currentTarget.getBoundingClientRect());
+        }
+      }}
       onMouseDown={(e) => e.preventDefault()}
       className={`relative w-10 h-10 rounded-xl overflow-hidden border-[1.5px] bg-slate-950 transition-transform cursor-default select-none shrink-0 ${borderClass}`}
     >
@@ -207,49 +237,80 @@ interface RoleIconProps {
   className?: string;
 }
 
-export function RoleIcon({ role, className = 'w-3.5 h-3.5' }: RoleIconProps) {
+const LOL_POSITION_ASSET_BASE =
+  'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions';
+
+const ROLE_ICON_URL_BY_KEY: Record<RoleKey | '', string> = {
+  '': `${LOL_POSITION_ASSET_BASE}/icon-position-fill.png`,
+  top: `${LOL_POSITION_ASSET_BASE}/icon-position-top.png`,
+  jungle: `${LOL_POSITION_ASSET_BASE}/icon-position-jungle.png`,
+  mid: `${LOL_POSITION_ASSET_BASE}/icon-position-middle.png`,
+  adc: `${LOL_POSITION_ASSET_BASE}/icon-position-bottom.png`,
+  support: `${LOL_POSITION_ASSET_BASE}/icon-position-utility.png`,
+};
+
+export function RoleIcon({ role, className = 'w-4 h-4' }: RoleIconProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = ROLE_ICON_URL_BY_KEY[role];
+
+  if (src && failedSrc !== src) {
+    return (
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        onError={() => setFailedSrc(src)}
+        className={`${className} object-contain shrink-0 lol-role-img`}
+      />
+    );
+  }
+
   if (role === 'top') {
     return (
       <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-        <path d="M2.5 11V2.5H11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M5 13.5H13.5V5" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M2.5 11.5V2.5H11.5L9.5 4.5H4.5V9.5L2.5 11.5Z" fill="currentColor" />
+        <path d="M5.5 13.5H13.5V5.5L11.5 7.5V11.5H7.5L5.5 13.5Z" fill="currentColor" fillOpacity="0.32" />
       </svg>
     );
   }
   if (role === 'jungle') {
     return (
       <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-        <path d="M8 2.5C9.8 5 11.5 7 11.5 9.5a3.5 3.5 0 1 1-7 0C4.5 7 6.2 5 8 2.5Z" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M8 1.8C6.6 4.4 5.8 6.4 5.8 8.4L8 10.6L10.2 8.4C10.2 6.4 9.4 4.4 8 1.8Z" fill="currentColor" />
+        <path d="M2.2 5.2C3.6 7.4 4.4 9.4 5.2 12.2L8 14.2C6.8 10.8 5.2 7.8 2.2 5.2Z" fill="currentColor" />
+        <path d="M13.8 5.2C10.8 7.8 9.2 10.8 8 14.2L10.8 12.2C11.6 9.4 12.4 7.4 13.8 5.2Z" fill="currentColor" />
       </svg>
     );
   }
   if (role === 'mid') {
     return (
       <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-        <path d="M3 13L13 3" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
-        <path d="M3 7V3H7M9 13H13V9" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M2.5 11.5V13.5H4.5L13.5 4.5V2.5H11.5L2.5 11.5Z" fill="currentColor" />
+        <path d="M2.5 7.5V2.5H7.5L5.8 4.2H4.2V5.8L2.5 7.5Z" fill="currentColor" fillOpacity="0.32" />
+        <path d="M8.5 13.5H13.5V8.5L11.8 10.2V11.8H10.2L8.5 13.5Z" fill="currentColor" fillOpacity="0.32" />
       </svg>
     );
   }
   if (role === 'adc') {
     return (
       <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-        <path d="M5 13.5H13.5V5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M2.5 11V2.5H11" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M4.5 13.5H13.5V4.5L11.5 6.5V11.5H6.5L4.5 13.5Z" fill="currentColor" />
+        <path d="M2.5 10.5V2.5H10.5L8.5 4.5H4.5V8.5L2.5 10.5Z" fill="currentColor" fillOpacity="0.32" />
       </svg>
     );
   }
   if (role === 'support') {
     return (
       <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-        <path d="M8 2.5L13 4.5V8c0 3-2 4.8-5 5.8-3-1-5-2.8-5-5.8V4.5L8 2.5Z" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M8 2.2L13.2 4.2V7.8C13.2 10.8 10.9 12.8 8 14C5.1 12.8 2.8 10.8 2.8 7.8V4.2L8 2.2Z" fill="currentColor" />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <circle cx="8" cy="8" r="5.2" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="8" cy="8" r="1.8" fill="currentColor" />
+      <path d="M8 2L14 8L8 14L2 8L8 2ZM8 4.6L4.6 8L8 11.4L11.4 8L8 4.6Z" fill="currentColor" />
+      <path d="M8 6.3L9.7 8L8 9.7L6.3 8L8 6.3Z" fill="currentColor" />
     </svg>
   );
 }

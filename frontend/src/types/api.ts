@@ -139,8 +139,34 @@ export interface SimulateResponse {
 }
 
 export type RoleKey = 'top' | 'jungle' | 'mid' | 'adc' | 'support';
-export type MapKey = 'sr' | 'aram' | 'swiftplay';
+export type MapKey = 'sr' | 'aram' | 'aram_mayhem' | 'swiftplay';
 export type GameStateKey = 'behind' | 'even' | 'ahead';
+
+export interface LaneStarterPlan {
+  starter_item_id: string;
+  starter_name: string;
+  starter_icon_url?: string | null;
+  skill_order: string;
+}
+
+export interface MayhemAugmentSlot {
+  slot_index: number;
+  unlock_level: number;
+  augment_id: number;
+  api_name: string;
+  rarity: 'Prismatic' | 'Gold' | 'Silver';
+  name: string;
+  icon_url?: string | null;
+  reason: string;
+}
+
+export interface MayhemAugmentsPlan {
+  mode: string;
+  runes_disabled: boolean;
+  exhaust_disabled: boolean;
+  rules_note: string;
+  slots: MayhemAugmentSlot[];
+}
 
 export interface AramModifiers {
   champion_key: string;
@@ -161,6 +187,7 @@ export interface GameContext {
   game_map: MapKey;
   map_label: string;
   role_quests_enabled: boolean;
+  runes_enabled?: boolean;
   quest_reward: string;
   max_level: number;
   legendary_slots: number;
@@ -315,7 +342,8 @@ export interface RecommendedVariation {
     tree: string;
     icon_url?: string | null;
   };
-  rune_page?: FullRunePage;
+  rune_page?: FullRunePage | null;
+  mayhem_augments?: MayhemAugmentsPlan | null;
   metrics: {
     lvl11_burst: number;
     lvl18_burst: number;
@@ -438,6 +466,7 @@ export interface RecommendBuildsReport {
   target_profile: 'squishy' | 'bruiser' | 'tank';
   game_state?: GameStateKey;
   game_context?: GameContext;
+  lane_plan?: LaneStarterPlan | null;
   aram_modifiers?: AramModifiers | null;
   profile?: {
     kit_archetype_label?: string;
@@ -490,7 +519,7 @@ export interface WaveclearBreakpointRow {
 }
 
 export interface ObjectiveBenchmarkRow {
-  monster_key: 'dragon' | 'atakhan' | 'baron';
+  monster_key: 'dragon' | 'turret_overgrowth' | 'baron' | 'atakhan';
   monster_name: string;
   reference_level: number;
   monster_hp: number;

@@ -31,6 +31,7 @@ SUPPORTED_KEYSTONES: Dict[str, Dict[str, Any]] = {
 MODELED_ITEM_PASSIVES: Dict[str, str] = {
     "3100": "Lich Bane (Spellblade)",
     "3078": "Trinity Force (Spellblade)",
+    "2510": "Dusk and Dawn (AP Fighter Spellblade)",
     "6653": "Liandry's Torment (%HP Burn)",
     "2503": "Blackfire Torch (Burn)",
     "6655": "Luden's Companion (Fire)",
@@ -40,6 +41,17 @@ MODELED_ITEM_PASSIVES: Dict[str, str] = {
     "6672": "Kraken Slayer (3rd Hit)",
     "3091": "Wit's End (Magic On-Hit)",
     "3124": "Guinsoo's Rageblade (Phantom Hit)",
+    "3146": "Hextech Gunblade (Lightning Bolt)",
+    "3095": "Stormrazor (Energized Bolt)",
+    "2512": "Fiendhunter Bolts (Ultimate Crit)",
+    "2517": "Endless Hunger (Omnivamp Skirmish)",
+    "2520": "Bastionbreaker (Siege Lethality)",
+    "2522": "Actualizer (Mana Spell Amp)",
+    "6610": "Sundered Sky (Lightshield Strike)",
+    "6692": "Eclipse (Ever Rising Moon)",
+    "6631": "Stridebreaker (Breaking Shockwave)",
+    "3161": "Spear of Shojin (Focused Will)",
+    "6333": "Death's Dance (Ignore Pain)",
     "4645": "Shadowflame (Low-HP Crit)",
     "3071": "Black Cleaver (Armor Shred)",
     "3157": "Zhonya's Hourglass (Stasis)",
@@ -146,6 +158,45 @@ class PassiveAndRuneEngine:
                 net = DamageCalculator.mitigate_damage(raw, "physical", stat_vecs, target_profile_key)
                 bonus_burst += net
                 bonus_dps += net / 2.5
+
+            elif iid == "2510":  # Dusk and Dawn (AP Fighter Spellblade + dual on-hit)
+                raw = 0.85 * base_ad_vec + 0.35 * ap_vec
+                net = DamageCalculator.mitigate_damage(raw, "magic", stat_vecs, target_profile_key)
+                bonus_burst += net
+                bonus_dps += net / 2.2
+
+            elif iid == "3146":  # Hextech Gunblade (Lightning Bolt active)
+                raw = 175.0 + 78.0 * scale_01 + 0.30 * ap_vec
+                net = DamageCalculator.mitigate_damage(raw, "magic", stat_vecs, target_profile_key)
+                bonus_burst += net
+                bonus_dps += net / 25.0
+
+            elif iid == "3095":  # Stormrazor (Energized Bolt)
+                raw = np.full(n_levels, 100.0, dtype=np.float64)
+                net = DamageCalculator.mitigate_damage(raw, "magic", stat_vecs, target_profile_key)
+                bonus_burst += net
+                bonus_dps += (net / 4.5) * np.minimum(1.6, np.maximum(0.8, as_vec))
+
+            elif iid == "6692":  # Eclipse (Ever Rising Moon 6% max HP physical proc)
+                raw = 0.06 * target_hp
+                net = DamageCalculator.mitigate_damage(raw, "physical", stat_vecs, target_profile_key)
+                bonus_burst += net
+                bonus_dps += net / 6.0
+                ehp_bonus_ratio += 0.06
+
+            elif iid == "6610":  # Sundered Sky (Lightshield Strike heal + crit burst)
+                bonus_burst += aa_net * 0.65
+                ehp_bonus_ratio += 0.12
+
+            elif iid == "6333":  # Death's Dance (Ignore Pain damage stagger)
+                ehp_bonus_ratio += 0.12
+
+            elif iid == "2517":  # Endless Hunger (Omnivamp skirmish sustain)
+                ehp_bonus_ratio += 0.10
+
+            elif iid == "2522":  # Actualizer (Mana Spell Amp)
+                bonus_burst += base_burst * 0.07
+                bonus_dps += base_dps * 0.07
 
             elif iid == "6653":  # Liandry's Torment (2% max HP/sec over 3s)
                 raw_per_sec = 0.02 * target_hp

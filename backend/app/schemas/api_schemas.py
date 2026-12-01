@@ -36,8 +36,8 @@ class SimulateRequest(BaseModel):
     role: Literal["top", "jungle", "mid", "adc", "support"] = Field(
         default="mid", description="Lane role for Season 16 Role Quest rules"
     )
-    game_map: Literal["sr", "aram", "swiftplay"] = Field(
-        default="sr", description="Map or game mode (sr, aram, swiftplay)"
+    game_map: Literal["sr", "aram", "aram_mayhem", "swiftplay"] = Field(
+        default="sr", description="Map or game mode (sr, aram, aram_mayhem, swiftplay)"
     )
     lang: str = Field(default="tr_TR", description="Official League of Legends locale code (e.g., tr_TR, en_US, de_DE, ja_JP)")
     raw_patch_text: Optional[str] = Field(
@@ -59,12 +59,16 @@ class RecommendBuildsRequest(BaseModel):
     role: Optional[Literal["top", "jungle", "mid", "adc", "support"]] = Field(
         default=None, description="Lane role (auto-inferred from champion tags if omitted)"
     )
-    game_map: Literal["sr", "aram", "swiftplay"] = Field(
-        default="sr", description="Map or game mode (sr, aram, swiftplay)"
+    game_map: Literal["sr", "aram", "aram_mayhem", "swiftplay"] = Field(
+        default="sr", description="Map or game mode (sr, aram, aram_mayhem, swiftplay)"
     )
     game_state: Literal["even", "ahead", "behind"] = Field(
         default="even",
         description="In-game gold/tempo state (behind=comeback, even=balanced, ahead=snowball)",
+    )
+    off_meta: bool = Field(
+        default=False,
+        description="When True, unlocks off-meta / hybrid item exploration instead of strict Ranked discipline",
     )
     to_version: Optional[str] = Field(
         default=None, description="Optional target patch version (defaults to latest synced patch)"
@@ -127,8 +131,8 @@ class PvELabRequest(BaseModel):
     role: Literal["top", "jungle", "mid", "adc", "support"] = Field(
         default="mid", description="Lane role for Season 16 rules"
     )
-    game_map: Literal["sr", "aram", "swiftplay"] = Field(
-        default="sr", description="Map or game mode (sr, aram, swiftplay)"
+    game_map: Literal["sr", "aram", "aram_mayhem", "swiftplay"] = Field(
+        default="sr", description="Map or game mode (sr, aram, aram_mayhem, swiftplay)"
     )
     game_state: Literal["even", "ahead", "behind"] = Field(
         default="even",

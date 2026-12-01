@@ -230,6 +230,7 @@ export function ZeroDayRadarPanel({
               [
                 { key: 'sr', label: t.mapSr },
                 { key: 'aram', label: t.mapAram },
+                { key: 'aram_mayhem', label: t.mapAramMayhem },
                 { key: 'swiftplay', label: t.mapSwiftplay },
               ] as const
             ).map((opt) => (

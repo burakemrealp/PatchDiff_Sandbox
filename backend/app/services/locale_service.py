@@ -66,26 +66,26 @@ STAT_LABELS_EN: Dict[str, str] = {
 }
 
 TARGET_LABELS_I18N: Dict[str, Dict[str, str]] = {
-    "tr": {"squishy": "Kırılgan (ADC/Büyücü)", "bruiser": "Dövüşçü (Bruiser)", "tank": "Ağır Tank"},
-    "en": {"squishy": "Squishy (ADC/Mage)", "bruiser": "Bruiser", "tank": "Heavy Tank"},
-    "de": {"squishy": "Fragil (ADC/Magier)", "bruiser": "Kämpfer", "tank": "Schwerer Tank"},
-    "es": {"squishy": "Frágil (ADC/Mago)", "bruiser": "Luchador", "tank": "Tanque Pesado"},
-    "fr": {"squishy": "Fragile (ADC/Mage)", "bruiser": "Combattant", "tank": "Tank Lourd"},
-    "it": {"squishy": "Fragile (ADC/Mago)", "bruiser": "Combattente", "tank": "Tank Pesante"},
-    "pt": {"squishy": "Frágil (ADC/Mago)", "bruiser": "Lutador", "tank": "Tanque Pesado"},
-    "pl": {"squishy": "Kruchy (ADC/Mag)", "bruiser": "Wojownik", "tank": "Ciężki Tank"},
-    "ru": {"squishy": "Хрупкий (ADC/Маг)", "bruiser": "Боец", "tank": "Тяжёлый танк"},
-    "cs": {"squishy": "Křehký (ADC/Mág)", "bruiser": "Bojovník", "tank": "Těžký Tank"},
-    "el": {"squishy": "Εύθραυστος", "bruiser": "Μαχητής", "tank": "Βαρύ Tank"},
-    "hu": {"squishy": "Törékeny", "bruiser": "Harcos", "tank": "Nehéz Tank"},
-    "ro": {"squishy": "Fragil", "bruiser": "Luptător", "tank": "Tanc Greu"},
-    "ar": {"squishy": "هش", "bruiser": "مقاتل", "tank": "مدرع ثقيل"},
-    "ja": {"squishy": "柔らかい敵", "bruiser": "ファイター", "tank": "重タンク"},
-    "ko": {"squishy": "물몸 (딜러)", "bruiser": "브루저", "tank": "하드 탱커"},
-    "zh-TW": {"squishy": "脆皮", "bruiser": "鬥士", "tank": "重裝坦克"},
-    "th": {"squishy": "ตัวบาง", "bruiser": "ไฟต์เตอร์", "tank": "แทงก์หนา"},
-    "vi": {"squishy": "Máu giấy", "bruiser": "Đấu sĩ", "tank": "Đỡ đòn nặng"},
-    "id": {"squishy": "Tipis (Squishy)", "bruiser": "Fighter", "tank": "Tank Berat"},
+    "tr": {"squishy": "Kırılgan (ADC/Büyücü)", "bruiser": "Dövüşçü (Bruiser)", "tank": "Tank"},
+    "en": {"squishy": "Squishy (ADC/Mage)", "bruiser": "Bruiser", "tank": "Tank"},
+    "de": {"squishy": "Fragil (ADC/Magier)", "bruiser": "Kämpfer", "tank": "Tank"},
+    "es": {"squishy": "Frágil (ADC/Mago)", "bruiser": "Luchador", "tank": "Tanque"},
+    "fr": {"squishy": "Fragile (ADC/Mage)", "bruiser": "Combattant", "tank": "Tank"},
+    "it": {"squishy": "Fragile (ADC/Mago)", "bruiser": "Combattente", "tank": "Tank"},
+    "pt": {"squishy": "Frágil (ADC/Mago)", "bruiser": "Lutador", "tank": "Tanque"},
+    "pl": {"squishy": "Kruchy (ADC/Mag)", "bruiser": "Wojownik", "tank": "Tank"},
+    "ru": {"squishy": "Хрупкий (ADC/Маг)", "bruiser": "Боец", "tank": "Танк"},
+    "cs": {"squishy": "Křehký (ADC/Mág)", "bruiser": "Bojovník", "tank": "Tank"},
+    "el": {"squishy": "Εύθραυστος", "bruiser": "Μαχητής", "tank": "Tank"},
+    "hu": {"squishy": "Törékeny", "bruiser": "Harcos", "tank": "Tank"},
+    "ro": {"squishy": "Fragil", "bruiser": "Luptător", "tank": "Tanc"},
+    "ar": {"squishy": "هش", "bruiser": "مقاتل", "tank": "تانك"},
+    "ja": {"squishy": "柔らかい敵", "bruiser": "ファイター", "tank": "タンク"},
+    "ko": {"squishy": "물몸 (딜러)", "bruiser": "브루저", "tank": "탱커"},
+    "zh-TW": {"squishy": "脆皮", "bruiser": "鬥士", "tank": "坦克"},
+    "th": {"squishy": "ตัวบาง", "bruiser": "ไฟต์เตอร์", "tank": "แทงก์"},
+    "vi": {"squishy": "Máu giấy", "bruiser": "Đấu sĩ", "tank": "Đỡ đòn"},
+    "id": {"squishy": "Tipis (Squishy)", "bruiser": "Fighter", "tank": "Tank"},
 }
 
 ROLE_LABELS_I18N: Dict[str, Dict[str, str]] = {
@@ -96,6 +96,7 @@ ROLE_LABELS_I18N: Dict[str, Dict[str, str]] = {
         "adc": "Alt Koridor (ADC / Bot)",
         "support": "Destek (Support)",
         "aram": "Tek Koridor (ARAM)",
+        "aram_mayhem": "Tek Koridor (ARAM: Mayhem)",
     },
     "en": {
         "top": "Top Lane",
@@ -104,48 +105,49 @@ ROLE_LABELS_I18N: Dict[str, Dict[str, str]] = {
         "adc": "Bot Lane (ADC)",
         "support": "Support",
         "aram": "Single Lane (ARAM)",
+        "aram_mayhem": "Single Lane (ARAM: Mayhem)",
     },
-    "de": {"top": "Top-Lane", "jungle": "Jungle", "mid": "Mid-Lane", "adc": "Bot-Lane (ADC)", "support": "Support", "aram": "Einzel-Lane (ARAM)"},
-    "es": {"top": "Carril Superior", "jungle": "Jungla", "mid": "Carril Central", "adc": "Carril Inferior (ADC)", "support": "Soporte", "aram": "Un solo carril (ARAM)"},
-    "fr": {"top": "Voie du haut", "jungle": "Jungle", "mid": "Voie du milieu", "adc": "Voie du bas (ADC)", "support": "Support", "aram": "Voie unique (ARAM)"},
-    "it": {"top": "Corsia Superiore", "jungle": "Giungla", "mid": "Corsia Centrale", "adc": "Corsia Inferiore (ADC)", "support": "Supporto", "aram": "Corsia unica (ARAM)"},
-    "pt": {"top": "Rota do Topo", "jungle": "Selva", "mid": "Rota do Meio", "adc": "Atirador (ADC)", "support": "Suporte", "aram": "Rota Única (ARAM)"},
-    "pl": {"top": "Góra (Top)", "jungle": "Dżungla", "mid": "Środek (Mid)", "adc": "Dół (ADC)", "support": "Wsparcie", "aram": "Jedna Aleja (ARAM)"},
-    "ru": {"top": "Верхняя линия", "jungle": "Лес", "mid": "Центральная линия", "adc": "Нижняя линия (ADC)", "support": "Поддержка", "aram": "Одна линия (ARAM)"},
-    "cs": {"top": "Horní lajna", "jungle": "Džungle", "mid": "Středová lajna", "adc": "Spodní lajna (ADC)", "support": "Podpora", "aram": "Jedna lajna (ARAM)"},
-    "el": {"top": "Πάνω (Top)", "jungle": "Ζούγκλα", "mid": "Μέση (Mid)", "adc": "Κάτω (ADC)", "support": "Υποστήριξη", "aram": "Μονή Λωρίδα (ARAM)"},
-    "hu": {"top": "Felső ösvény", "jungle": "Dzsungel", "mid": "Középső ösvény", "adc": "Alsó ösvény (ADC)", "support": "Támogató", "aram": "Egy ösvény (ARAM)"},
-    "ro": {"top": "Sus (Top)", "jungle": "Junglă", "mid": "Mijloc (Mid)", "adc": "Jos (ADC)", "support": "Suport", "aram": "Un singur culoar (ARAM)"},
-    "ar": {"top": "المسار العلوي", "jungle": "الغابة", "mid": "المسار الأوسط", "adc": "المسار السفلي (ADC)", "support": "الدعم", "aram": "مسار واحد (ARAM)"},
-    "ja": {"top": "トップ", "jungle": "ジャングル", "mid": "ミッド", "adc": "ボット (ADC)", "support": "サポート", "aram": "単一レーン (ARAM)"},
-    "ko": {"top": "탑", "jungle": "정글", "mid": "미드", "adc": "원딜 (ADC)", "support": "서포터", "aram": "단일 공격로 (ARAM)"},
-    "zh-TW": {"top": "上路", "jungle": "打野", "mid": "中路", "adc": "下路 (ADC)", "support": "輔助", "aram": "單線 (ARAM)"},
-    "th": {"top": "เลนบน (Top)", "jungle": "ป่า", "mid": "เลนกลาง (Mid)", "adc": "เลนล่าง (ADC)", "support": "ซัพพอร์ต", "aram": "เลนเดียว (ARAM)"},
-    "vi": {"top": "Đường Trên", "jungle": "Đi Rừng", "mid": "Đường Giữa", "adc": "Đường Dưới (ADC)", "support": "Hỗ Trợ", "aram": "Một Đường (ARAM)"},
-    "id": {"top": "Top Lane", "jungle": "Jungle", "mid": "Mid Lane", "adc": "Bot Lane (ADC)", "support": "Support", "aram": "Satu Jalur (ARAM)"},
+    "de": {"top": "Top-Lane", "jungle": "Jungle", "mid": "Mid-Lane", "adc": "Bot-Lane (ADC)", "support": "Support", "aram": "Einzel-Lane (ARAM)", "aram_mayhem": "Einzel-Lane (ARAM: Mayhem)"},
+    "es": {"top": "Carril Superior", "jungle": "Jungla", "mid": "Carril Central", "adc": "Carril Inferior (ADC)", "support": "Soporte", "aram": "Un solo carril (ARAM)", "aram_mayhem": "Un solo carril (ARAM: Mayhem)"},
+    "fr": {"top": "Voie du haut", "jungle": "Jungle", "mid": "Voie du milieu", "adc": "Voie du bas (ADC)", "support": "Support", "aram": "Voie unique (ARAM)", "aram_mayhem": "Voie unique (ARAM: Mayhem)"},
+    "it": {"top": "Corsia Superiore", "jungle": "Giungla", "mid": "Corsia Centrale", "adc": "Corsia Inferiore (ADC)", "support": "Supporto", "aram": "Corsia unica (ARAM)", "aram_mayhem": "Corsia unica (ARAM: Mayhem)"},
+    "pt": {"top": "Rota do Topo", "jungle": "Selva", "mid": "Rota do Meio", "adc": "Atirador (ADC)", "support": "Suporte", "aram": "Rota Única (ARAM)", "aram_mayhem": "Rota Única (ARAM: Mayhem)"},
+    "pl": {"top": "Góra (Top)", "jungle": "Dżungla", "mid": "Środek (Mid)", "adc": "Dół (ADC)", "support": "Wsparcie", "aram": "Jedna Aleja (ARAM)", "aram_mayhem": "Jedna Aleja (ARAM: Mayhem)"},
+    "ru": {"top": "Верхняя линия", "jungle": "Лес", "mid": "Центральная линия", "adc": "Нижняя линия (ADC)", "support": "Поддержка", "aram": "Одна линия (ARAM)", "aram_mayhem": "Одна линия (ARAM: Хаос)"},
+    "cs": {"top": "Horní lajna", "jungle": "Džungle", "mid": "Středová lajna", "adc": "Spodní lajna (ADC)", "support": "Podpora", "aram": "Jedna lajna (ARAM)", "aram_mayhem": "Jedna lajna (ARAM: Mayhem)"},
+    "el": {"top": "Πάνω (Top)", "jungle": "Ζούγκλα", "mid": "Μέση (Mid)", "adc": "Κάτω (ADC)", "support": "Υποστήριξη", "aram": "Μονή Λωρίδα (ARAM)", "aram_mayhem": "Μονή Λωρίδα (ARAM: Mayhem)"},
+    "hu": {"top": "Felső ösvény", "jungle": "Dzsungel", "mid": "Középső ösvény", "adc": "Alsó ösvény (ADC)", "support": "Támogató", "aram": "Egy ösvény (ARAM)", "aram_mayhem": "Egy ösvény (ARAM: Mayhem)"},
+    "ro": {"top": "Sus (Top)", "jungle": "Junglă", "mid": "Mijloc (Mid)", "adc": "Jos (ADC)", "support": "Suport", "aram": "Un singur culoar (ARAM)", "aram_mayhem": "Un singur culoar (ARAM: Mayhem)"},
+    "ar": {"top": "المسار العلوي", "jungle": "الغابة", "mid": "المسار الأوسط", "adc": "المسار السفلي (ADC)", "support": "الدعم", "aram": "مسار واحد (ARAM)", "aram_mayhem": "مسار واحد (ARAM: فوضى)"},
+    "ja": {"top": "トップ", "jungle": "ジャングル", "mid": "ミッド", "adc": "ボット (ADC)", "support": "サポート", "aram": "単一レーン (ARAM)", "aram_mayhem": "単一レーン (ARAM: メイヘム)"},
+    "ko": {"top": "탑", "jungle": "정글", "mid": "미드", "adc": "원딜 (ADC)", "support": "서포터", "aram": "단일 공격로 (ARAM)", "aram_mayhem": "칼바람 아수라장 (Mayhem)"},
+    "zh-TW": {"top": "上路", "jungle": "打野", "mid": "中路", "adc": "下路 (ADC)", "support": "輔助", "aram": "單線 (ARAM)", "aram_mayhem": "單線 (ARAM: 大混戰)"},
+    "th": {"top": "เลนบน (Top)", "jungle": "ป่า", "mid": "เลนกลาง (Mid)", "adc": "เลนล่าง (ADC)", "support": "ซัพพอร์ต", "aram": "เลนเดียว (ARAM)", "aram_mayhem": "เลนเดียว (ARAM: Mayhem)"},
+    "vi": {"top": "Đường Trên", "jungle": "Đi Rừng", "mid": "Đường Giữa", "adc": "Đường Dưới (ADC)", "support": "Hỗ Trợ", "aram": "Một Đường (ARAM)", "aram_mayhem": "Một Đường (ARAM: Hỗn Loạn)"},
+    "id": {"top": "Top Lane", "jungle": "Jungle", "mid": "Mid Lane", "adc": "Bot Lane (ADC)", "support": "Support", "aram": "Satu Jalur (ARAM)", "aram_mayhem": "Satu Jalur (ARAM: Mayhem)"},
 }
 
 MAP_LABELS_I18N: Dict[str, Dict[str, str]] = {
-    "tr": {"sr": "Sihirdar Vadisi (5v5)", "aram": "ARAM (Sonsuz Uçurum)", "swiftplay": "Swiftplay (Hızlı Oyun)"},
-    "en": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "swiftplay": "Swiftplay (Fast 5v5)"},
-    "de": {"sr": "Kluft der Beschwörer (5v5)", "aram": "ARAM (Heulende Schlucht)", "swiftplay": "Swiftplay (Schnelles 5v5)"},
-    "es": {"sr": "Grieta del Invocador (5v5)", "aram": "ARAM (Abismo de los Lamentos)", "swiftplay": "Partida Rápida (5v5)"},
-    "fr": {"sr": "Faille de l'invocateur (5v5)", "aram": "ARAM (Abîme hurlant)", "swiftplay": "Partie Rapide (5v5)"},
-    "it": {"sr": "Landa degli Evocatori (5v5)", "aram": "ARAM (Abisso Ululante)", "swiftplay": "Partita Rapida (5v5)"},
-    "pt": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "swiftplay": "Jogo Rápido (5v5)"},
-    "pl": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "swiftplay": "Szybka Gra (5v5)"},
-    "ru": {"sr": "Ущелье призывателей (5v5)", "aram": "ARAM (Воющая бездна)", "swiftplay": "Быстрая игра (5v5)"},
-    "cs": {"sr": "Vyvolávačův žleb (5v5)", "aram": "ARAM (Kvílející propast)", "swiftplay": "Rychlá hra (5v5)"},
-    "el": {"sr": "Φαράγγι των Επικαλεστών (5v5)", "aram": "ARAM (Μαινόμενη Άβυσσος)", "swiftplay": "Γρήγορο Παιχνίδι (5v5)"},
-    "hu": {"sr": "Idézők szurdoka (5v5)", "aram": "ARAM (Ordító szakadék)", "swiftplay": "Gyorsjáték (5v5)"},
-    "ro": {"sr": "Riftul Invocatorului (5v5)", "aram": "ARAM (Abisul Urletelor)", "swiftplay": "Joc Rapid (5v5)"},
-    "ar": {"sr": "ساحة الاستدعاء (5v5)", "aram": "ARAM (الهاوية العاوية)", "swiftplay": "اللعب السريع (5v5)"},
-    "ja": {"sr": "サモナーズリフト (5v5)", "aram": "ARAM (ハウリングアビス)", "swiftplay": "スイフトプレイ (5v5)"},
-    "ko": {"sr": "소환사의 협곡 (5v5)", "aram": "칼바람 나락 (ARAM)", "swiftplay": "신속 대전 (5v5)"},
-    "zh-TW": {"sr": "召喚峽谷 (5v5)", "aram": "隨機單中 (ARAM)", "swiftplay": "快速對戰 (5v5)"},
-    "th": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "swiftplay": "Swiftplay (5v5)"},
-    "vi": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Vực Gió Hú)", "swiftplay": "Đấu Nhanh (5v5)"},
-    "id": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "swiftplay": "Swiftplay (5v5)"},
+    "tr": {"sr": "Sihirdar Vadisi (5v5)", "aram": "ARAM (Sonsuz Uçurum)", "aram_mayhem": "ARAM: Mayhem (Eklentili)", "swiftplay": "Swiftplay (Hızlı Oyun)"},
+    "en": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "aram_mayhem": "ARAM: Mayhem (Augments)", "swiftplay": "Swiftplay (Fast 5v5)"},
+    "de": {"sr": "Kluft der Beschwörer (5v5)", "aram": "ARAM (Heulende Schlucht)", "aram_mayhem": "ARAM: Mayhem (Augmente)", "swiftplay": "Swiftplay (Schnelles 5v5)"},
+    "es": {"sr": "Grieta del Invocador (5v5)", "aram": "ARAM (Abismo de los Lamentos)", "aram_mayhem": "ARAM: Mayhem (Aumentos)", "swiftplay": "Partida Rápida (5v5)"},
+    "fr": {"sr": "Faille de l'invocateur (5v5)", "aram": "ARAM (Abîme hurlant)", "aram_mayhem": "ARAM: Mayhem (Optimisations)", "swiftplay": "Partie Rapide (5v5)"},
+    "it": {"sr": "Landa degli Evocatori (5v5)", "aram": "ARAM (Abisso Ululante)", "aram_mayhem": "ARAM: Mayhem (Impianti)", "swiftplay": "Partita Rapida (5v5)"},
+    "pt": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "aram_mayhem": "ARAM: Mayhem (Aprimoramentos)", "swiftplay": "Jogo Rápido (5v5)"},
+    "pl": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "aram_mayhem": "ARAM: Mayhem (Ulepszenia)", "swiftplay": "Szybka Gra (5v5)"},
+    "ru": {"sr": "Ущелье призывателей (5v5)", "aram": "ARAM (Воющая бездна)", "aram_mayhem": "ARAM: Хаос (Аугментации)", "swiftplay": "Быстрая игра (5v5)"},
+    "cs": {"sr": "Vyvolávačův žleb (5v5)", "aram": "ARAM (Kvílející propast)", "aram_mayhem": "ARAM: Mayhem (Augmenty)", "swiftplay": "Rychlá hra (5v5)"},
+    "el": {"sr": "Φαράγγι των Επικαλεστών (5v5)", "aram": "ARAM (Μαινόμενη Άβυσσος)", "aram_mayhem": "ARAM: Mayhem (Augments)", "swiftplay": "Γρήγορο Παιχνίδι (5v5)"},
+    "hu": {"sr": "Idézők szurdoka (5v5)", "aram": "ARAM (Ordító szakadék)", "aram_mayhem": "ARAM: Mayhem (Bővítmények)", "swiftplay": "Gyorsjáték (5v5)"},
+    "ro": {"sr": "Riftul Invocatorului (5v5)", "aram": "ARAM (Abisul Urletelor)", "aram_mayhem": "ARAM: Mayhem (Augmente)", "swiftplay": "Joc Rapid (5v5)"},
+    "ar": {"sr": "ساحة الاستدعاء (5v5)", "aram": "ARAM (الهاوية العاوية)", "aram_mayhem": "ARAM: فوضى (التحسينات)", "swiftplay": "اللعب السريع (5v5)"},
+    "ja": {"sr": "サモナーズリフト (5v5)", "aram": "ARAM (ハウリングアビス)", "aram_mayhem": "ARAM: メイヘム (オーグメント)", "swiftplay": "スイフトプレイ (5v5)"},
+    "ko": {"sr": "소환사의 협곡 (5v5)", "aram": "칼바람 나락 (ARAM)", "aram_mayhem": "칼바람 아수라장 (증강)", "swiftplay": "신속 대전 (5v5)"},
+    "zh-TW": {"sr": "召喚峽谷 (5v5)", "aram": "隨機單中 (ARAM)", "aram_mayhem": "ARAM: 大混戰 (增幅裝置)", "swiftplay": "快速對戰 (5v5)"},
+    "th": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "aram_mayhem": "ARAM: Mayhem (Augments)", "swiftplay": "Swiftplay (5v5)"},
+    "vi": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Vực Gió Hú)", "aram_mayhem": "ARAM: Hỗn Loạn (Lõi)", "swiftplay": "Đấu Nhanh (5v5)"},
+    "id": {"sr": "Summoner's Rift (5v5)", "aram": "ARAM (Howling Abyss)", "aram_mayhem": "ARAM: Mayhem (Augments)", "swiftplay": "Swiftplay (5v5)"},
 }
 
 QUEST_REWARD_EN: Dict[str, str] = {
@@ -155,6 +157,7 @@ QUEST_REWARD_EN: Dict[str, str] = {
     "adc": "Dedicated Boot Role Slot (6 Legendaries + 1 Boot = 7 Items) + Bonus Gold",
     "support": "Dedicated Control Ward Slot (40g Discount)",
     "aram": "ARAM is a single-lane map — Role Quests disabled (6 Items, Max Level 18). Mana & Sustain prioritized.",
+    "aram_mayhem": "ARAM: Mayhem replaces runes with 5 Augments (Lv 1, 3, 7, 11, 15 on death); Exhaust disabled.",
 }
 
 QUEST_REWARD_TR: Dict[str, str] = {
@@ -164,6 +167,7 @@ QUEST_REWARD_TR: Dict[str, str] = {
     "adc": "Ayrı Ayakkabı Rol Slotu (6 Efsanevi + 1 Ayakkabı = 7 Eşya) + Ek Altın",
     "support": "Ayrı Kontrol Totemi Slotu (40g İndirimli)",
     "aram": "ARAM tek koridorlu haritadır — Rol Görevi kapalı (6 Eşya, En Yüksek Seviye 18). Mana ve Can Yenileme önceliklidir.",
+    "aram_mayhem": "ARAM: Mayhem standart rünler yerine Seviye 1, 3, 7, 11 ve 15'te ölü iken seçilen 5 kalıcı Eklenti kullanır; Bitkinlik kapalıdır.",
 }
 
 PLAYSTYLE_LABEL_TR: Dict[str, str] = {
@@ -372,8 +376,11 @@ def localize_game_context(gc: Optional[Dict[str, Any]], lang: Optional[str]) -> 
     _, bkey, _ = normalize_locale(lang)
 
     out = dict(gc)
-    role_key = "aram" if not out.get("role_quests_enabled") else str(out.get("role", "mid"))
     map_key = str(out.get("game_map", "sr"))
+    if not out.get("role_quests_enabled"):
+        role_key = "aram_mayhem" if map_key == "aram_mayhem" else "aram"
+    else:
+        role_key = str(out.get("role", "mid"))
 
     role_table = ROLE_LABELS_I18N.get(bkey) or ROLE_LABELS_I18N["en"]
     map_table = MAP_LABELS_I18N.get(bkey) or MAP_LABELS_I18N["en"]
@@ -515,6 +522,35 @@ def localize_recommend_report(
             if style in PLAYSTYLE_LABEL_TR:
                 var["playstyle_label"] = PLAYSTYLE_LABEL_TR[style]
             _localize_tr_rune_page(var.get("rune_page"))
+            ma = var.get("mayhem_augments")
+            if isinstance(ma, dict):
+                from app.engine.mayhem_augment_engine import VERIFIED_MAYHEM_AUGMENTS
+                tr_by_id = {a["augment_id"]: a for a in VERIFIED_MAYHEM_AUGMENTS}
+                ma["rules_note"] = QUEST_REWARD_TR["aram_mayhem"]
+                for sl in ma.get("slots") or []:
+                    ref = tr_by_id.get(sl.get("augment_id"))
+                    if ref:
+                        sl["name"] = ref["name_tr"]
+                        sl["reason"] = ref["reason_tr"]
+
+        lp = out.get("lane_plan")
+        if isinstance(lp, dict):
+            starter_tr_names = {
+                "1055": "Doran'ın Kılıcı",
+                "1054": "Doran'ın Kalkanı",
+                "1056": "Doran'ın Yüzüğü",
+                "3070": "Tanrıça'nın Gözyaşı",
+                "3865": "Dünya Atlası",
+                "1101": "Közpençe Yavrusu",
+                "1102": "Yelgezer Yavrusu",
+                "1103": "Yosunboğan Fidanı",
+                "2051": "Muhafız Boynuzu",
+                "3112": "Muhafız Küresi",
+                "3184": "Muhafız Çekici",
+            }
+            sid = str(lp.get("starter_item_id") or "")
+            if sid in starter_tr_names:
+                lp["starter_name"] = starter_tr_names[sid]
 
         _localize_pivot_and_traps(out, bkey="tr", items_map={})
         return out
@@ -597,6 +633,22 @@ def localize_recommend_report(
             if pt_key in trees_map:
                 ks["tree"] = trees_map[pt_key]
         _loc_rune_page(var.get("rune_page"))
+        ma = var.get("mayhem_augments")
+        if isinstance(ma, dict):
+            from app.engine.mayhem_augment_engine import VERIFIED_MAYHEM_AUGMENTS
+            ref_by_id = {a["augment_id"]: a for a in VERIFIED_MAYHEM_AUGMENTS}
+            ma["rules_note"] = QUEST_REWARD_EN["aram_mayhem"]
+            for sl in ma.get("slots") or []:
+                ref = ref_by_id.get(sl.get("augment_id"))
+                if ref:
+                    sl["name"] = ref["name_en"]
+                    sl["reason"] = ref["reason_en"]
+
+    lp = out.get("lane_plan")
+    if isinstance(lp, dict):
+        sid = str(lp.get("starter_item_id") or "")
+        if sid in items_map:
+            lp["starter_name"] = items_map[sid]
 
     _localize_pivot_and_traps(out, bkey=bkey, items_map=items_map)
     return out
@@ -1054,102 +1106,102 @@ def localize_zero_day_radar(
 
 PVE_LAB_I18N: Dict[str, Dict[str, Any]] = {
     "tr": {
-        "monsters": {"dragon": "Elemental Ejderha", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Elemental Ejderha", "turret_overgrowth": "Kule Plakası (Kristal Büyüme)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Çok Hızlı", "MODERATE": "Orta Hız", "SLOW": "Yavaş"},
         "stats": {"ap": "Yetenek Gücü (AP)", "bonus_ad": "İlave AD", "total_ad": "Toplam AD"},
     },
     "en": {
-        "monsters": {"dragon": "Elemental Dragon", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Elemental Dragon", "turret_overgrowth": "Turret Plates (Crystalline Overgrowth)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Fast", "MODERATE": "Moderate", "SLOW": "Slow"},
         "stats": {"ap": "AP", "bonus_ad": "Bonus AD", "total_ad": "Total AD"},
     },
     "de": {
-        "monsters": {"dragon": "Elementardrache", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Elementardrache", "turret_overgrowth": "Turmplatten (Kristalliner Bewuchs)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Schnell", "MODERATE": "Mittel", "SLOW": "Langsam"},
         "stats": {"ap": "Fähigkeitsstärke (AP)", "bonus_ad": "Bonus-AD", "total_ad": "Gesamt-AD"},
     },
     "es": {
-        "monsters": {"dragon": "Dragón Elemental", "atakhan": "Atakhan", "baron": "Barón Nashor"},
+        "monsters": {"dragon": "Dragón Elemental", "turret_overgrowth": "Placas de Torreta (Sobrecrecimiento)", "baron": "Barón Nashor"},
         "tiers": {"FAST": "Rápido", "MODERATE": "Moderado", "SLOW": "Lento"},
         "stats": {"ap": "Poder de Habilidad (AP)", "bonus_ad": "AD Adicional", "total_ad": "AD Total"},
     },
     "fr": {
-        "monsters": {"dragon": "Dragon élémentaire", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Dragon élémentaire", "turret_overgrowth": "Plaques de tourelle (Excroissance)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Rapide", "MODERATE": "Modéré", "SLOW": "Lent"},
         "stats": {"ap": "Puissance (AP)", "bonus_ad": "AD bonus", "total_ad": "AD total"},
     },
     "it": {
-        "monsters": {"dragon": "Drago Elementale", "atakhan": "Atakhan", "baron": "Barone Nashor"},
+        "monsters": {"dragon": "Drago Elementale", "turret_overgrowth": "Corazze Torre (Escrescenza Cristallina)", "baron": "Barone Nashor"},
         "tiers": {"FAST": "Veloce", "MODERATE": "Moderato", "SLOW": "Lento"},
         "stats": {"ap": "Potere Magico (AP)", "bonus_ad": "AD Bonus", "total_ad": "AD Totale"},
     },
     "pt": {
-        "monsters": {"dragon": "Dragão Elemental", "atakhan": "Atakhan", "baron": "Barão Na'Shor"},
+        "monsters": {"dragon": "Dragão Elemental", "turret_overgrowth": "Barricadas da Torre (Supercrescimento)", "baron": "Barão Na'Shor"},
         "tiers": {"FAST": "Rápido", "MODERATE": "Moderado", "SLOW": "Lento"},
         "stats": {"ap": "Poder de Habilidade (AP)", "bonus_ad": "AD Bônus", "total_ad": "AD Total"},
     },
     "pl": {
-        "monsters": {"dragon": "Smok Żywiołów", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Smok Żywiołów", "turret_overgrowth": "Opancerzenie Wieży (Przerost)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Szybko", "MODERATE": "Średnio", "SLOW": "Wolno"},
         "stats": {"ap": "Moc Umiejętności (AP)", "bonus_ad": "Dodatkowe AD", "total_ad": "Całkowite AD"},
     },
     "ru": {
-        "monsters": {"dragon": "Стихийный дракон", "atakhan": "Атахан", "baron": "Барон Нашор"},
+        "monsters": {"dragon": "Стихийный дракон", "turret_overgrowth": "Пластины башни (Кристальный рост)", "baron": "Барон Нашор"},
         "tiers": {"FAST": "Быстро", "MODERATE": "Средне", "SLOW": "Медленно"},
         "stats": {"ap": "Сила умений (AP)", "bonus_ad": "Доп. AD", "total_ad": "Общая AD"},
     },
     "cs": {
-        "monsters": {"dragon": "Živelný drak", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Živelný drak", "turret_overgrowth": "Pláty věže (Krystalický přerůst)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Rychle", "MODERATE": "Středně", "SLOW": "Pomalu"},
         "stats": {"ap": "Síla schopností (AP)", "bonus_ad": "Bonusové AD", "total_ad": "Celkové AD"},
     },
     "el": {
-        "monsters": {"dragon": "Στοιχειακός Δράκος", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Στοιχειακός Δράκος", "turret_overgrowth": "Πλάκες Πύργου (Κρυσταλλική Ανάπτυξη)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Γρήγορα", "MODERATE": "Μέτρια", "SLOW": "Αργά"},
         "stats": {"ap": "AP", "bonus_ad": "Μπόνους AD", "total_ad": "Συνολικό AD"},
     },
     "hu": {
-        "monsters": {"dragon": "Elemi Sárkány", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Elemi Sárkány", "turret_overgrowth": "Toronypáncél (Kristálynövekedés)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Gyors", "MODERATE": "Közepes", "SLOW": "Lassú"},
         "stats": {"ap": "Varázserő (AP)", "bonus_ad": "Bónusz AD", "total_ad": "Teljes AD"},
     },
     "ro": {
-        "monsters": {"dragon": "Dragon Elemental", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Dragon Elemental", "turret_overgrowth": "Armură Turn (Creștere Cristalină)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Rapid", "MODERATE": "Moderat", "SLOW": "Lent"},
         "stats": {"ap": "AP", "bonus_ad": "AD Bonus", "total_ad": "AD Total"},
     },
     "ar": {
-        "monsters": {"dragon": "تنين العناصر", "atakhan": "أتاخان", "baron": "بارون ناشور"},
+        "monsters": {"dragon": "تنين العناصر", "turret_overgrowth": "دروع البرج (النمو البلوري)", "baron": "بارون ناشور"},
         "tiers": {"FAST": "سريع", "MODERATE": "متوسط", "SLOW": "بطيء"},
         "stats": {"ap": "قوة القدرة (AP)", "bonus_ad": "AD إضافي", "total_ad": "إجمالي AD"},
     },
     "ja": {
-        "monsters": {"dragon": "エレメンタルドレイク", "atakhan": "アタカン", "baron": "バロンナッシャー"},
+        "monsters": {"dragon": "エレメンタルドレイク", "turret_overgrowth": "タワープレート (結晶成長)", "baron": "バロンナッシャー"},
         "tiers": {"FAST": "高速", "MODERATE": "標準", "SLOW": "低速"},
         "stats": {"ap": "魔力 (AP)", "bonus_ad": "増加AD", "total_ad": "合計AD"},
     },
     "ko": {
-        "monsters": {"dragon": "원소 드래곤", "atakhan": "아타칸", "baron": "내셔 남작"},
+        "monsters": {"dragon": "원소 드래곤", "turret_overgrowth": "포탑 방패 (수정 과성장)", "baron": "내셔 남작"},
         "tiers": {"FAST": "매우 빠름", "MODERATE": "보통", "SLOW": "느림"},
         "stats": {"ap": "주문력 (AP)", "bonus_ad": "추가 공격력", "total_ad": "총 공격력"},
     },
     "zh-TW": {
-        "monsters": {"dragon": "元素飛龍", "atakhan": "亞塔坎", "baron": "巴龍納什"},
+        "monsters": {"dragon": "元素飛龍", "turret_overgrowth": "防禦塔鍍層 (晶體增生)", "baron": "巴龍納什"},
         "tiers": {"FAST": "快速", "MODERATE": "中等", "SLOW": "緩慢"},
         "stats": {"ap": "魔法攻擊 (AP)", "bonus_ad": "額外物攻", "total_ad": "總物攻"},
     },
     "th": {
-        "monsters": {"dragon": "มังกรธาตุ", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "มังกรธาตุ", "turret_overgrowth": "เกราะป้อมปราการ (Crystalline Overgrowth)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "เร็วมาก", "MODERATE": "ปานกลาง", "SLOW": "ช้า"},
         "stats": {"ap": "พลังเวท (AP)", "bonus_ad": "โบนัส AD", "total_ad": "AD รวม"},
     },
     "vi": {
-        "monsters": {"dragon": "Rồng Nguyên Tố", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Rồng Nguyên Tố", "turret_overgrowth": "Lớp Giáp Trụ (Quá Tải Tinh Thể)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Nhanh", "MODERATE": "Trung bình", "SLOW": "Chậm"},
         "stats": {"ap": "Sức mạnh phép thuật (AP)", "bonus_ad": "SMCK Cộng thêm", "total_ad": "Tổng SMCK"},
     },
     "id": {
-        "monsters": {"dragon": "Elemental Dragon", "atakhan": "Atakhan", "baron": "Baron Nashor"},
+        "monsters": {"dragon": "Elemental Dragon", "turret_overgrowth": "Turret Plates (Crystalline Overgrowth)", "baron": "Baron Nashor"},
         "tiers": {"FAST": "Cepat", "MODERATE": "Sedang", "SLOW": "Lambat"},
         "stats": {"ap": "AP", "bonus_ad": "Bonus AD", "total_ad": "Total AD"},
     },

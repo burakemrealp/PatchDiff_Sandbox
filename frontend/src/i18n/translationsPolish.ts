@@ -24,6 +24,12 @@ export interface PolishTranslationDict {
   recipeLabel: string;
   baseItemLabel: string;
   tabPowerCurve: string;
+  mapAramMayhem: string;
+  offMetaLabel: string;
+  mayhemAugmentsHeading: string;
+  mayhemNoRunesNotice: string;
+  starterLabel: string;
+  skillOrderLabel: string;
 }
 
 export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> = {
@@ -41,11 +47,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Gizli bufflar & efsane testi',
     navRadarTooltip:
       'Yeni yamada adı geçmeden güçlenen gizli şampiyonları ve kağıt üstünde yanıltıcı buff/nerfleri ilk günden yakala.',
-    navDiffTitle: 'Yama Özeti',
+    navDiffTitle: 'Yama Özeti & Hasar Simu',
     navDiffTag: 'CANLI VERİ',
-    navDiffShort: 'Tüm şampiyon & eşya farkları',
+    navDiffShort: 'Tüm şampiyon, eşya & hasar testi',
     navDiffTooltip:
-      'Son LoL yamasındaki tüm şampiyon, eşya ve rün değişimlerini tek ekranda filtrele ve simülatöre aktar.',
+      'Son LoL yamasındaki tüm şampiyon, eşya ve rün değişimlerini tek ekranda filtrele ve simülatörde test et.',
     navSimTitle: 'Hasar Simülatörü',
     navSimTag: 'SANDBOX',
     navSimShort: 'Seviye 1–20 kombo & EHP testi',
@@ -55,6 +61,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Tarif',
     baseItemLabel: 'Temel Eşya',
     tabPowerCurve: 'Seviye 1–18 Güç Eğrisi',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Eklenti (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Standart Rünler ve Bitkinlik bu modda kapalıdır; yalnızca 5 Eklenti aktiftir.',
+    starterLabel: 'Başlangıç',
+    skillOrderLabel: 'Yetenek Sırası',
   },
   en: {
     themeSwitchToLight: 'Switch to light theme',
@@ -70,11 +82,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Hidden winners & mythbuster',
     navRadarTooltip:
       'Spot unlisted champions secretly buffed by item changes and catch deceptive paper buffs/nerfs on patch day.',
-    navDiffTitle: 'Patch Notes',
+    navDiffTitle: 'Patch Summary & Damage Sim',
     navDiffTag: 'LIVE DIFF',
-    navDiffShort: 'Every champ, item & rune delta',
+    navDiffShort: 'Patch changes & damage sandbox',
     navDiffTooltip:
-      'Browse every verified champion, item, and rune change in the latest patch and test any setup in one click.',
+      'Browse every verified champion, item, and rune change in the latest patch and test any setup inline.',
     navSimTitle: 'Damage Lab',
     navSimTag: 'LAB',
     navSimShort: 'Lv 1–20 DPS & EHP curve test',
@@ -84,6 +96,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Recipe',
     baseItemLabel: 'Base Item',
     tabPowerCurve: 'Lv 1–18 Power Curve',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augments (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Standard Runes & Exhaust are disabled in this mode; 5 permanent Augments apply.',
+    starterLabel: 'Starter',
+    skillOrderLabel: 'Skill Order',
   },
   de: {
     themeSwitchToLight: 'Zum hellen Design wechseln',
@@ -99,9 +117,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Geheime Gewinner & Mythen-Check',
     navRadarTooltip:
       'Entdecke schon am ersten Patch-Tag versteckte Item-Gewinner und entlarve trügerische Buffs oder Nerfs.',
-    navDiffTitle: 'Patch-Übersicht',
+    navDiffTitle: 'Patch-Übersicht & Schadens-Sim',
     navDiffTag: 'LIVE-DIFF',
-    navDiffShort: 'Alle Champion- & Item-Updates',
+    navDiffShort: 'Patch-Updates & Schadens-Test',
     navDiffTooltip:
       'Sieh dir alle aktuellen Champion-, Item- und Runen-Änderungen übersichtlich an und teste sie direkt.',
     navSimTitle: 'Schadens-Labor',
@@ -113,6 +131,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Rezept',
     baseItemLabel: 'Basis-Item',
     tabPowerCurve: 'Stufe 1–18 Kurve',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augments (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Standard-Runen & Erschöpfen sind deaktiviert; nur 5 Augments sind aktiv.',
+    starterLabel: 'Start',
+    skillOrderLabel: 'Skill-Reihenfolge',
   },
   es: {
     themeSwitchToLight: 'Cambiar a tema claro',
@@ -128,9 +152,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Ganadores ocultos y mitos',
     navRadarTooltip:
       'Detecta campeones beneficiados en secreto por cambios de objetos y desmonta buffs o nerfs engañosos.',
-    navDiffTitle: 'Notas del Parche',
+    navDiffTitle: 'Resumen del Parche y Sim',
     navDiffTag: 'EN VIVO',
-    navDiffShort: 'Todos los cambios del parche',
+    navDiffShort: 'Cambios del parche y simulador',
     navDiffTooltip:
       'Explora todos los cambios de campeones, objetos y runas del último parche y pruébalos en un clic.',
     navSimTitle: 'Simulador',
@@ -142,6 +166,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Receta',
     baseItemLabel: 'Objeto base',
     tabPowerCurve: 'Curva Nv 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Aumentos (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Las Runas estándar y Extenuación están desactivadas; se aplican 5 Aumentos.',
+    starterLabel: 'Inicio',
+    skillOrderLabel: 'Orden de Habilidades',
   },
   fr: {
     themeSwitchToLight: 'Passer au thème clair',
@@ -157,9 +187,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Gagnants cachés & mythes',
     navRadarTooltip:
       'Repérez dès le premier jour les champions renforcés indirectement par les objets et évitez les faux buffs.',
-    navDiffTitle: 'Notes de Patch',
+    navDiffTitle: 'Notes de Patch & Sim',
     navDiffTag: 'DIRECT',
-    navDiffShort: 'Tous les changements du patch',
+    navDiffShort: 'Changements & simulateur',
     navDiffTooltip:
       'Consultez chaque changement de champion, objet et rune du dernier patch et lancez une simulation en un clic.',
     navSimTitle: 'Simulateur',
@@ -171,6 +201,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Recette',
     baseItemLabel: 'Objet de base',
     tabPowerCurve: 'Courbe Nv 1–18',
+    mapAramMayhem: 'ARAM : Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Optimisations (ARAM : Mayhem)',
+    mayhemNoRunesNotice: 'Les Runes classiques et Fatigue sont désactivées ; 5 Optimisations s’appliquent.',
+    starterLabel: 'Départ',
+    skillOrderLabel: 'Ordre des Sorts',
   },
   it: {
     themeSwitchToLight: 'Passa al tema chiaro',
@@ -186,9 +222,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Vincitori nascosti e falsi miti',
     navRadarTooltip:
       'Scopri i campioni potenziati indirettamente dagli oggetti ed evita i buff ingannevoli sin dal giorno della patch.',
-    navDiffTitle: 'Note Patch',
+    navDiffTitle: 'Note Patch & Sim',
     navDiffTag: 'LIVE',
-    navDiffShort: 'Tutte le modifiche della patch',
+    navDiffShort: 'Modifiche patch & test danni',
     navDiffTooltip:
       'Esplora tutte le modifiche a campioni, oggetti e rune dell’ultima patch e simulale con un clic.',
     navSimTitle: 'Sandbox Danni',
@@ -200,6 +236,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Ricetta',
     baseItemLabel: 'Oggetto base',
     tabPowerCurve: 'Curva Lv 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Potenziamenti (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Rune standard ed Sfinimento disattivati; si applicano solo 5 Potenziamenti.',
+    starterLabel: 'Inizio',
+    skillOrderLabel: 'Ordine Abilità',
   },
   pt: {
     themeSwitchToLight: 'Mudar para tema claro',
@@ -215,9 +257,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Vencedores ocultos e mitos',
     navRadarTooltip:
       'Descubra campeões fortalecidos indiretamente por itens e identifique buffs enganosos logo no dia do patch.',
-    navDiffTitle: 'Notas do Patch',
+    navDiffTitle: 'Notas do Patch & Sim',
     navDiffTag: 'AO VIVO',
-    navDiffShort: 'Mudanças de campeões e itens',
+    navDiffShort: 'Mudanças e teste de dano',
     navDiffTooltip:
       'Veja todas as alterações de campeões, itens e runas do patch atual e teste qualquer combinação em um clique.',
     navSimTitle: 'Simulador',
@@ -229,6 +271,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Receita',
     baseItemLabel: 'Item base',
     tabPowerCurve: 'Curva Nv 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Aprimoramentos (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Runas padrão e Exaustão desativadas; apenas 5 Aprimoramentos ativos.',
+    starterLabel: 'Inicial',
+    skillOrderLabel: 'Ordem de Skills',
   },
   pl: {
     themeSwitchToLight: 'Przełącz na jasny motyw',
@@ -244,9 +292,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Ukryci zwycięzcy i mity',
     navRadarTooltip:
       'Wykryj bohaterów wzmocnionych pośrednio przez przedmioty oraz zwodnicze wzmocnienia już w dniu patcha.',
-    navDiffTitle: 'Przegląd Patcha',
+    navDiffTitle: 'Przegląd Patcha & Sim',
     navDiffTag: 'NA ŻYWO',
-    navDiffShort: 'Zmiany bohaterów i przedmiotów',
+    navDiffShort: 'Zmiany patcha i symulator',
     navDiffTooltip:
       'Sprawdź wszystkie zmiany bohaterów, przedmiotów i run w najnowszym patchu i przetestuj je jednym kliknięciem.',
     navSimTitle: 'Symulator',
@@ -258,6 +306,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Przepis',
     baseItemLabel: 'Przedmiot podstawowy',
     tabPowerCurve: 'Krzywa Poz 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Ulepszeń (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Standardowe Runy i Wyczerpanie są wyłączone; działa 5 Ulepszeń.',
+    starterLabel: 'Start',
+    skillOrderLabel: 'Kolejność Umiejętności',
   },
   ru: {
     themeSwitchToLight: 'Включить светлую тему',
@@ -273,9 +327,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Скрытые фавориты и мифы',
     navRadarTooltip:
       'Находите чемпионов, усиленных косвенно через предметы, и распознавайте обманчивые баффы в день патча.',
-    navDiffTitle: 'Сводка Патча',
+    navDiffTitle: 'Сводка Патча и Симулятор',
     navDiffTag: 'ДАННЫЕ',
-    navDiffShort: 'Все правки чемпионов и вещей',
+    navDiffShort: 'Правки патча и тест урона',
     navDiffTooltip:
       'Просматривайте все изменения чемпионов, предметов и рун последнего патча и тестируйте их в один клик.',
     navSimTitle: 'Симулятор',
@@ -287,6 +341,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Рецепт',
     baseItemLabel: 'Базовый предмет',
     tabPowerCurve: 'Кривая Ур. 1–18',
+    mapAramMayhem: 'ARAM: Беспредел',
+    offMetaLabel: 'Офф-мета',
+    mayhemAugmentsHeading: '5 Аугментаций (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Стандартные руны и Изнурение отключены; действуют 5 аугментаций.',
+    starterLabel: 'Старт',
+    skillOrderLabel: 'Порядок умений',
   },
   cs: {
     themeSwitchToLight: 'Přepnout na světlý motiv',
@@ -302,9 +362,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Skrytí vítězové a boření mýtů',
     navRadarTooltip:
       'Odhalte šampiony nepřímo posílené změnami předmětů a rozpoznávejte klamné buffy hned první den patche.',
-    navDiffTitle: 'Přehled Patche',
+    navDiffTitle: 'Přehled Patche & Sim',
     navDiffTag: 'ŽIVĚ',
-    navDiffShort: 'Všechny změny šampionů a věcí',
+    navDiffShort: 'Změny patche a simulátor',
     navDiffTooltip:
       'Prohlédněte si všechny změny šampionů, předmětů a run posledního patche a otestujte je jedním kliknutím.',
     navSimTitle: 'Simulátor',
@@ -316,6 +376,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Recept',
     baseItemLabel: 'Základní předmět',
     tabPowerCurve: 'Křivka Úr. 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augmentů (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Standardní runy a Vyčerpání jsou vypnuté; platí 5 Augmentů.',
+    starterLabel: 'Start',
+    skillOrderLabel: 'Pořadí Schopností',
   },
   el: {
     themeSwitchToLight: 'Αλλαγή σε φωτεινό θέμα',
@@ -331,9 +397,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Κρυφοί νικητές & μύθοι patch',
     navRadarTooltip:
       'Βρες ήρωες που ενισχύθηκαν έμμεσα από αλλαγές αντικειμένων και ξεχώρισε τα παραπλανητικά buffs.',
-    navDiffTitle: 'Σύνοψη Patch',
+    navDiffTitle: 'Σύνοψη Patch & Sim',
     navDiffTag: 'ΖΩΝΤΑΝΑ',
-    navDiffShort: 'Όλες οι αλλαγές ηρώων & ειδών',
+    navDiffShort: 'Αλλαγές patch & προσομοίωση',
     navDiffTooltip:
       'Δες κάθε αλλαγή σε ήρωες, αντικείμενα και ρούνους του τελευταίου patch και δοκίμασέ τη με ένα κλικ.',
     navSimTitle: 'Εργαστήριο',
@@ -345,6 +411,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Συνταγή',
     baseItemLabel: 'Βασικό αντικείμενο',
     tabPowerCurve: 'Καμπύλη Επ. 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augments (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Οι κανονικοί Ρούνοι και η Εξάντληση είναι απενεργοποιημένα· ισχύουν 5 Augments.',
+    starterLabel: 'Αρχή',
+    skillOrderLabel: 'Σειρά Ικανοτήτων',
   },
   hu: {
     themeSwitchToLight: 'Váltás világos témára',
@@ -360,9 +432,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Rejtett nyertesek és tévhitek',
     navRadarTooltip:
       'Találd meg a tárgyváltozások miatt titokban megerősödött hősöket és a megtévesztő buffokat már az első napon.',
-    navDiffTitle: 'Patch Összefoglaló',
+    navDiffTitle: 'Patch Összefoglaló & Sim',
     navDiffTag: 'ÉLŐ ADAT',
-    navDiffShort: 'Minden hős- és tárgyváltozás',
+    navDiffShort: 'Patch változások & sebzésteszt',
     navDiffTooltip:
       'Böngészd át az új patch összes hős-, tárgy- és rúnaparaméterét, és teszteld őket egyetlen kattintással.',
     navSimTitle: 'Szimulátor',
@@ -374,6 +446,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Recept',
     baseItemLabel: 'Alap tárgy',
     tabPowerCurve: '1–18. Szint Görbe',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augment (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'A normál Rúnák és a Kimerítés ki vannak kapcsolva; 5 Augment érvényes.',
+    starterLabel: 'Kezdés',
+    skillOrderLabel: 'Képesség-sorrend',
   },
   ro: {
     themeSwitchToLight: 'Comută la tema luminoasă',
@@ -389,9 +467,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Câștigători ascunși și mituri',
     navRadarTooltip:
       'Descoperă campionii întăriți indirect prin obiecte și evită buff-urile înșelătoare chiar din prima zi.',
-    navDiffTitle: 'Sumar Patch',
+    navDiffTitle: 'Sumar Patch & Sim',
     navDiffTag: 'LIVE',
-    navDiffShort: 'Toate schimbările din patch',
+    navDiffShort: 'Schimbări patch și simulator',
     navDiffTooltip:
       'Explorează toate modificările de campioni, obiecte și rune din ultimul patch și testează-le cu un clic.',
     navSimTitle: 'Simulator',
@@ -403,6 +481,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Rețetă',
     baseItemLabel: 'Obiect de bază',
     tabPowerCurve: 'Curbă Nv 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augmente (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Runele standard și Epuizarea sunt dezactivate; se aplică 5 Augmente.',
+    starterLabel: 'Start',
+    skillOrderLabel: 'Ordine Abilități',
   },
   ar: {
     themeSwitchToLight: 'التبديل إلى الوضع الفاتح',
@@ -418,9 +502,9 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'فائزون خفيون وكشف الخرافات',
     navRadarTooltip:
       'اكتشف الأبطال الذين تعززوا بشكل غير مباشر عبر العناصر وتجنب التغييرات الخادعة من أول يوم للتحديث.',
-    navDiffTitle: 'ملخص التحديث',
+    navDiffTitle: 'ملخص التحديث والمحاكي',
     navDiffTag: 'مباشر',
-    navDiffShort: 'كل تغييرات الأبطال والعناصر',
+    navDiffShort: 'تغييرات التحديث واختبار الضرر',
     navDiffTooltip:
       'استعرض كافة تعديلات الأبطال والعناصر والرونز في التحديث الأخير وجربها بنقرة واحدة.',
     navSimTitle: 'محاكي الضرر',
@@ -432,6 +516,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'الوصفة',
     baseItemLabel: 'عنصر أساسي',
     tabPowerCurve: 'منحنى القوة 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'خارج الميتا',
+    mayhemAugmentsHeading: '5 تحسينات (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'الرونز العادية والإنهاك معطلان في هذا النمط؛ تنطبق 5 تحسينات فقط.',
+    starterLabel: 'البداية',
+    skillOrderLabel: 'ترتيب المهارات',
   },
   ja: {
     themeSwitchToLight: 'ライトテーマに切替',
@@ -447,11 +537,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: '隠れた勝者＆見かけ倒し検証',
     navRadarTooltip:
       '装備変更で密かに強くなったチャンピオンや、数字に騙されやすい見かけ上のバフ/ナーフをパッチ初日に見抜きます。',
-    navDiffTitle: 'パッチ変更一覧',
+    navDiffTitle: 'パッチ一覧＆検証',
     navDiffTag: '最新データ',
-    navDiffShort: '全チャンピオン＆装備差分',
+    navDiffShort: '変更差分＆ダメージ検証',
     navDiffTooltip:
-      '最新パッチのチャンピオン・アイテム・ルーン変更点を一覧で確認し、ワンクリックでシミュレーターへ送れます。',
+      '最新パッチのチャンピオン・アイテム・ルーン変更点を一覧で確認し、同一画面でダメージを検証できます。',
     navSimTitle: 'ダメージ検証',
     navSimTag: 'ラボ',
     navSimShort: 'Lv1–20 火力・耐久カーブ検証',
@@ -461,6 +551,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: '素材',
     baseItemLabel: '基本アイテム',
     tabPowerCurve: 'Lv 1–18 成長曲線',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'オフメタ',
+    mayhemAugmentsHeading: '5 オーグメント (ARAM: Mayhem)',
+    mayhemNoRunesNotice: '通常ルーンとイグゾーストは無効です。5つのオーグメントのみ適用されます。',
+    starterLabel: '初期装備',
+    skillOrderLabel: 'スキル優先度',
   },
   ko: {
     themeSwitchToLight: '라이트 테마로 전환',
@@ -476,11 +572,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: '숨은 수혜자 & 함정 패치 검증',
     navRadarTooltip:
       '패치 노트에 없지만 아이템 변화로 강해진 챔피언과 숫자에 속기 쉬운 거짓 버프·너프를 첫날에 잡아냅니다.',
-    navDiffTitle: '패치 요약',
+    navDiffTitle: '패치 요약 & 딜량 시뮬',
     navDiffTag: '실시간',
-    navDiffShort: '챔피언·아이템·룬 변경점',
+    navDiffShort: '패치 변경점 & 딜량 테스트',
     navDiffTooltip:
-      '최신 패치의 모든 챔피언, 아이템, 룬 수치 변화를 한눈에 필터링하고 클릭 한 번으로 시뮬레이션합니다.',
+      '최신 패치의 모든 챔피언, 아이템, 룬 수치 변화를 필터링하고 바로 딜량을 시뮬레이션합니다.',
     navSimTitle: '시뮬레이터',
     navSimTag: '실험실',
     navSimShort: '레벨 1–20 폭딜·DPS·EHP 곡선',
@@ -490,6 +586,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: '조합식',
     baseItemLabel: '기본 아이템',
     tabPowerCurve: '레벨 1–18 성장 곡선',
+    mapAramMayhem: '칼바람: 아수라장',
+    offMetaLabel: '오프메타',
+    mayhemAugmentsHeading: '5 증강 (ARAM: Mayhem)',
+    mayhemNoRunesNotice: '일반 룬과 탈진은 비활성화되며 5개 영구 증강이 적용됩니다.',
+    starterLabel: '시작 아이템',
+    skillOrderLabel: '스킬 선마',
   },
   'zh-TW': {
     themeSwitchToLight: '切換淺色主題',
@@ -505,11 +607,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: '隱藏贏家與假改動破解',
     navRadarTooltip:
       '在版本第一天揪出因裝備改動而暗中變強的英雄，以及表面加強實則削弱的陷阱改動。',
-    navDiffTitle: '版本改動',
+    navDiffTitle: '版本改動與傷害模擬',
     navDiffTag: '即時資料',
-    navDiffShort: '全英雄、裝備與符文差異',
+    navDiffShort: '改動詳情與傷害驗證',
     navDiffTooltip:
-      '一站瀏覽最新版本的英雄、裝備與符文數值變動，並可一鍵送入傷害模擬器驗證。',
+      '一站瀏覽最新版本的英雄、裝備與符文數值變動，並立即驗證傷害與坦度曲線。',
     navSimTitle: '傷害模擬器',
     navSimTag: '實驗室',
     navSimShort: 'Lv 1–20 輸出與坦度曲線',
@@ -519,6 +621,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: '合成公式',
     baseItemLabel: '基礎裝備',
     tabPowerCurve: 'Lv 1–18 強度曲線',
+    mapAramMayhem: '隨機單中：大混戰',
+    offMetaLabel: '非主流',
+    mayhemAugmentsHeading: '5 項強化裝置 (ARAM: Mayhem)',
+    mayhemNoRunesNotice: '此模式停用一般符文與虛弱，改為套用 5 項永久強化裝置。',
+    starterLabel: '起手裝',
+    skillOrderLabel: '技能點法',
   },
   th: {
     themeSwitchToLight: 'สลับเป็นธีมสว่าง',
@@ -534,11 +642,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'ตัวเก่งลับ & จับผิดบัฟปลอม',
     navRadarTooltip:
       'ค้นหาแชมเปียนที่เก่งขึ้นทางอ้อมจากไอเทมใหม่ และจับผิดบัฟหรือเนิร์ฟที่หลอกตาตั้งแต่วันแรกของแพตช์',
-    navDiffTitle: 'สรุปแพตช์',
+    navDiffTitle: 'สรุปแพตช์ & จำลองดาเมจ',
     navDiffTag: 'ข้อมูลสด',
-    navDiffShort: 'ความเปลี่ยนแปลงแชมเปียน/ไอเทม',
+    navDiffShort: 'สรุปแพตช์และทดสอบดาเมจ',
     navDiffTooltip:
-      'ดูรายการปรับสมดุลแชมเปียน ไอเทม และรูนทั้งหมดในแพตช์ล่าสุด แล้วส่งไปจำลองดาเมจได้ในคลิกเดียว',
+      'ดูรายการปรับสมดุลแชมเปียน ไอเทม และรูนทั้งหมดในแพตช์ล่าสุด แล้วทดสอบดาเมจได้ทันที',
     navSimTitle: 'จำลองดาเมจ',
     navSimTag: 'แซนด์บ็อกซ์',
     navSimShort: 'กราฟ DPS & ความอึด Lv 1–20',
@@ -548,6 +656,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'สูตรผสม',
     baseItemLabel: 'ไอเทมหลัก',
     tabPowerCurve: 'กราฟพลัง Lv 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augment (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'ปิดรูนปกติและ Exhaust ในโหมดนี้ ใช้ได้เฉพาะ 5 Augment ถาวร',
+    starterLabel: 'ของเริ่มต้น',
+    skillOrderLabel: 'ลำดับสกิล',
   },
   vi: {
     themeSwitchToLight: 'Chuyển sang giao diện sáng',
@@ -563,11 +677,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Tướng mạnh ngầm & giải ảo buff',
     navRadarTooltip:
       'Phát hiện sớm tướng được tăng sức mạnh gián tiếp qua trang bị và vạch trần những cú buff/nerf gây hiểu nhầm.',
-    navDiffTitle: 'Tổng Hợp Bản Vá',
+    navDiffTitle: 'Tổng Hợp Bản Vá & Mô Phỏng',
     navDiffTag: 'TRỰC TIẾP',
-    navDiffShort: 'Mọi thay đổi tướng & trang bị',
+    navDiffShort: 'Thay đổi & kiểm tra sát thương',
     navDiffTooltip:
-      'Xem toàn bộ thay đổi tướng, trang bị và ngọc trong bản cập nhật mới nhất và đưa vào mô phỏng chỉ với 1 lần nhấn.',
+      'Xem toàn bộ thay đổi tướng, trang bị và ngọc trong bản cập nhật mới nhất và mô phỏng ngay lập tức.',
     navSimTitle: 'Mô Phỏng Sát Thương',
     navSimTag: 'PHÒNG THỬ',
     navSimShort: 'Biểu đồ DPS & độ trâu Cấp 1–20',
@@ -577,6 +691,12 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Công thức',
     baseItemLabel: 'Trang bị gốc',
     tabPowerCurve: 'Biểu Đồ Cấp 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Lõi Nâng Cấp (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Ngọc bổ trợ thường và Kiệt Sức bị tắt; chỉ áp dụng 5 Lõi Nâng Cấp.',
+    starterLabel: 'Khởi đầu',
+    skillOrderLabel: 'Thứ tự kỹ năng',
   },
   id: {
     themeSwitchToLight: 'Beralih ke tema terang',
@@ -592,11 +712,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     navRadarShort: 'Juara tersembunyi & cek mitos',
     navRadarTooltip:
       'Temukan champion yang diam-diam menguat akibat perubahan item dan kenali buff/nerf semu di hari pertama patch.',
-    navDiffTitle: 'Ringkasan Patch',
+    navDiffTitle: 'Ringkasan Patch & Simulasi',
     navDiffTag: 'DATA LANGSUNG',
-    navDiffShort: 'Semua perubahan champion & item',
+    navDiffShort: 'Perubahan patch & uji damage',
     navDiffTooltip:
-      'Jelajahi seluruh perubahan champion, item, dan rune di patch terbaru lalu uji langsung dengan satu klik.',
+      'Jelajahi seluruh perubahan champion, item, dan rune di patch terbaru lalu uji langsung di sini.',
     navSimTitle: 'Sandbox Damage',
     navSimTag: 'LAB',
     navSimShort: 'Kurva DPS & EHP Lv 1–20',
@@ -606,5 +726,11 @@ export const POLISH_TRANSLATIONS: Record<LangBundleKey, PolishTranslationDict> =
     recipeLabel: 'Resep',
     baseItemLabel: 'Item dasar',
     tabPowerCurve: 'Kurva Lv 1–18',
+    mapAramMayhem: 'ARAM: Mayhem',
+    offMetaLabel: 'Off-Meta',
+    mayhemAugmentsHeading: '5 Augment (ARAM: Mayhem)',
+    mayhemNoRunesNotice: 'Rune standar dan Exhaust dinonaktifkan; hanya 5 Augment yang berlaku.',
+    starterLabel: 'Item Awal',
+    skillOrderLabel: 'Urutan Skill',
   },
 };

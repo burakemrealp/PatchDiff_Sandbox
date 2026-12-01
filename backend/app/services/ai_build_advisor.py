@@ -285,6 +285,14 @@ class AIBuildAdvisorService:
                     else "Smooth mana economy for consistent spell casting."
                 )
 
+            if var.get("mayhem_augments"):
+                aug_names = ", ".join(a["name"] for a in (var["mayhem_augments"].get("slots") or [])[:3])
+                rune_synergy_text = (
+                    f"ARAM: Mayhem eklentileri ({aug_names}) doğrudan seçilen eşya pasifleriyle ölçeklenir."
+                    if is_tr
+                    else f"ARAM: Mayhem augments ({aug_names}) amplify this item build directly."
+                )
+
             gold_diff = int(vs_meta.get("gold_diff", 0))
             if gold_diff <= -300:
                 score += 6
@@ -350,23 +358,24 @@ class AIBuildAdvisorService:
                 "RECOMMENDED" if score >= 78 else ("SITUATIONAL" if score >= 62 else "RISKY")
             )
 
-            synergy_notes = rp.get("synergy_notes") or []
-            if is_tr and synergy_notes:
-                rune_synergy_text = " ".join(synergy_notes[:2])
-            elif is_tr:
-                rune_synergy_text = (
-                    f"{var['keystone']['label']} anahtar rünü ve küçük rünler, "
-                    f"{len(items)} eşyalık bu {gc.get('role_label', '')} diziliminin hasar ve oyun temposunu doğrudan destekler."
-                )
-            elif synergy_notes:
-                rune_synergy_text = " ".join(synergy_notes[:2])
-            else:
-                rune_synergy_text = (
-                    f"{var['keystone']['label']} and the stat shards directly reinforce the damage curve "
-                    f"and tempo of this {len(items)}-item {gc.get('role_label', '')} build."
-                )
+            if not var.get("mayhem_augments"):
+                synergy_notes = rp.get("synergy_notes") or []
+                if is_tr and synergy_notes:
+                    rune_synergy_text = " ".join(synergy_notes[:2])
+                elif is_tr:
+                    rune_synergy_text = (
+                        f"{var['keystone']['label']} anahtar rünü ve küçük rünler, "
+                        f"{len(items)} eşyalık bu {gc.get('role_label', '')} diziliminin hasar ve oyun temposunu doğrudan destekler."
+                    )
+                elif synergy_notes:
+                    rune_synergy_text = " ".join(synergy_notes[:2])
+                else:
+                    rune_synergy_text = (
+                        f"{var['keystone']['label']} and the stat shards directly reinforce the damage curve "
+                        f"and tempo of this {len(items)}-item {gc.get('role_label', '')} build."
+                    )
 
-            target_labels_tr = {"squishy": "kırılgan", "bruiser": "dövüşçü", "tank": "ağır tank"}
+            target_labels_tr = {"squishy": "kırılgan", "bruiser": "dövüşçü", "tank": "tank"}
             target_tr = target_labels_tr.get(str(report.get("target_profile")), "standart")
 
             if is_tr:

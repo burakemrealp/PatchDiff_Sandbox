@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Crosshair, Play, Loader2, Shield, Package, Search } from 'lucide-react';
+import { Play, Loader2, Shield, Package, Search } from 'lucide-react';
 import type { ItemSummary } from '../types/api';
 import { ItemIcon } from './ItemIcon';
+import { SectionAccentBar } from './GameAssets';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface SimulationControlsProps {
@@ -43,9 +44,9 @@ export function SimulationControls({
   });
 
   return (
-    <section className="rounded-xl bg-slate-900 border border-slate-800 p-3.5 sm:p-5 space-y-5">
-      <div className="flex items-center gap-2">
-        <Crosshair className="w-5 h-5 text-cyan-400" />
+    <section className="clean-card rounded-2xl p-4 sm:p-6 space-y-5">
+      <div className="flex items-center gap-2.5">
+        <SectionAccentBar />
         <h2 className="text-base font-semibold text-white">{t.simControlsHeading}</h2>
       </div>
 

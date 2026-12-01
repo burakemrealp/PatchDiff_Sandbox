@@ -176,6 +176,10 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+:root[data-theme="light"] .lol-role-img {
+  filter: brightness(0.35) saturate(1.2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

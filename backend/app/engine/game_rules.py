@@ -1,7 +1,9 @@
-from typing import Any, Dict, List, Literal
+from typing import Any, Dict, List, Literal, Optional
+
+from app.engine.champion_archetypes import CHAMPION_SUBCLASS_MAP
 
 RoleKey = Literal["top", "jungle", "mid", "adc", "support"]
-MapKey = Literal["sr", "aram", "swiftplay"]
+MapKey = Literal["sr", "aram", "aram_mayhem", "swiftplay"]
 
 ROLE_CONFIGS: Dict[str, Dict[str, Any]] = {
     "top": {
@@ -61,6 +63,7 @@ MAP_CONFIGS: Dict[str, Dict[str, Any]] = {
         "key": "sr",
         "label": "Summoner's Rift (5v5)",
         "role_quests_enabled": True,
+        "runes_enabled": True,
         "start_level": 1,
         "mana_priority_weight": 1.0,
         "sustain_priority_weight": 1.0,
@@ -71,16 +74,29 @@ MAP_CONFIGS: Dict[str, Dict[str, Any]] = {
         "key": "aram",
         "label": "ARAM (Howling Abyss)",
         "role_quests_enabled": False,
+        "runes_enabled": True,
         "start_level": 3,
         "mana_priority_weight": 1.8,
         "sustain_priority_weight": 1.6,
         "early_spike_weight": 1.1,
         "description": "Single-lane continuous teamfight mode; no base recall, Mana & Sustain critical.",
     },
+    "aram_mayhem": {
+        "key": "aram_mayhem",
+        "label": "ARAM: Mayhem (Augments)",
+        "role_quests_enabled": False,
+        "runes_enabled": False,
+        "start_level": 3,
+        "mana_priority_weight": 1.6,
+        "sustain_priority_weight": 1.5,
+        "early_spike_weight": 1.25,
+        "description": "Howling Abyss with 5 permanent Augments (Lv 1, 3, 7, 11, 15 on death); standard runes & Exhaust disabled.",
+    },
     "swiftplay": {
         "key": "swiftplay",
         "label": "Swiftplay (Fast 5v5)",
         "role_quests_enabled": True,
+        "runes_enabled": True,
         "start_level": 3,
         "mana_priority_weight": 0.9,
         "sustain_priority_weight": 0.9,
@@ -90,8 +106,14 @@ MAP_CONFIGS: Dict[str, Dict[str, Any]] = {
 }
 
 
-def infer_default_role(tags: List[str] | None = None) -> str:
-    """Infers a default Summoner's Rift lane role from champion class tags."""
+def infer_default_role(
+    tags: List[str] | None = None,
+    champion_key: Optional[str] = None,
+) -> str:
+    """Infers a default Summoner's Rift lane role from curated 173-champion data or class tags."""
+    if champion_key and champion_key in CHAMPION_SUBCLASS_MAP:
+        return str(CHAMPION_SUBCLASS_MAP[champion_key]["default_role"])
+
     tags_set = set(tags or [])
     if "Marksman" in tags_set:
         return "adc"
@@ -107,24 +129,33 @@ def infer_default_role(tags: List[str] | None = None) -> str:
 def resolve_effective_rules(role: str = "mid", game_map: str = "sr") -> Dict[str, Any]:
     """
     Resolves active Season 16 game rules for the selected Role and Map/Mode combination.
-    Example: Summoner's Rift Role Quests are disabled in ARAM (ADC reverts to 6 slots, Top to Level 18).
+    Example: Summoner's Rift Role Quests are disabled in ARAM & ARAM: Mayhem.
     """
     r_cfg = ROLE_CONFIGS.get(role.lower(), ROLE_CONFIGS["mid"])
     m_cfg = MAP_CONFIGS.get(game_map.lower(), MAP_CONFIGS["sr"])
 
     quests_on = bool(m_cfg["role_quests_enabled"])
+    runes_on = bool(m_cfg.get("runes_enabled", True))
+    is_mayhem = m_cfg["key"] == "aram_mayhem"
+
+    if quests_on:
+        role_label = r_cfg["label"]
+        quest_reward = r_cfg["quest_reward"]
+    elif is_mayhem:
+        role_label = "Single Lane (ARAM: Mayhem)"
+        quest_reward = "ARAM: Mayhem replaces standard runes with 5 Augments (Lv 1, 3, 7, 11, 15 on death); Exhaust disabled."
+    else:
+        role_label = "Single Lane (ARAM)"
+        quest_reward = "ARAM is a single-lane map — Role Quests disabled (6 Items, Max Level 18). Mana & Sustain prioritized."
 
     return {
         "role": r_cfg["key"],
-        "role_label": r_cfg["label"] if quests_on else "Single Lane (ARAM)",
+        "role_label": role_label,
         "game_map": m_cfg["key"],
         "map_label": m_cfg["label"],
         "role_quests_enabled": quests_on,
-        "quest_reward": (
-            r_cfg["quest_reward"]
-            if quests_on
-            else "ARAM is a single-lane map — Role Quests disabled (6 Items, Max Level 18). Mana & Sustain prioritized."
-        ),
+        "runes_enabled": runes_on,
+        "quest_reward": quest_reward,
         "max_level": r_cfg["max_level"] if quests_on else 18,
         "legendary_slots": r_cfg["legendary_slots"] if quests_on else 5,
         "separate_boot_slot": r_cfg["separate_boot_slot"] if quests_on else False,

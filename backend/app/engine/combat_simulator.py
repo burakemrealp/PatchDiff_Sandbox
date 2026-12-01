@@ -36,7 +36,7 @@ class CombatSimulator:
         target_hp_vec = target["hp"]
 
         aram_mods: Optional[Dict[str, Any]] = None
-        if rules["game_map"] == "aram":
+        if rules["game_map"] in ("aram", "aram_mayhem"):
             aram_mods = aram_modifiers_override or AramBalanceService.get_champion_aram_modifiers(champion_key)
             rules["aram_modifiers"] = aram_mods
         else:

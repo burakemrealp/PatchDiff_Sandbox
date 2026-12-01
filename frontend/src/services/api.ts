@@ -101,6 +101,7 @@ export const api = {
     role?: RoleKey | null;
     game_map?: MapKey;
     game_state?: GameStateKey;
+    off_meta?: boolean;
     to_version?: string | null;
     use_ai?: boolean;
     lang?: string;

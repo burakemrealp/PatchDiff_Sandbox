@@ -33,14 +33,11 @@ const ZeroDayRadarPanel = lazy(() =>
 const AutoPatchPanel = lazy(() =>
   import('./components/AutoPatchPanel').then((m) => ({ default: m.AutoPatchPanel }))
 );
-const PatchInputPanel = lazy(() =>
-  import('./components/PatchInputPanel').then((m) => ({ default: m.PatchInputPanel }))
-);
 const SimulationCharts = lazy(() =>
   import('./components/SimulationCharts').then((m) => ({ default: m.SimulationCharts }))
 );
 
-type SourceMode = 'ai-lab' | 'zero-day' | 'auto' | 'manual';
+type SourceMode = 'ai-lab' | 'zero-day' | 'auto';
 
 interface AutoPatchBundle {
   latestRes: LatestPatchResponse;
@@ -80,6 +77,7 @@ export default function App() {
   const [selectedRole, setSelectedRole] = useState<RoleKey | ''>('');
   const [selectedMap, setSelectedMap] = useState<MapKey>('sr');
   const [gameState, setGameState] = useState<GameStateKey>('even');
+  const [offMeta, setOffMeta] = useState(false);
   const [isGeneratingBuilds, setIsGeneratingBuilds] = useState(false);
 
   const [syncNoticeState, setSyncNoticeState] = useState<{ locale: string; text: string } | null>(
@@ -95,9 +93,6 @@ export default function App() {
   const recommendResponse = recommendState?.locale === locale ? recommendState.data : null;
   const simResponse = simState?.locale === locale ? simState.data : null;
 
-  const [rawText, setRawText] = useState('');
-  const [patchVersion, setPatchVersion] = useState('26.23');
-  const [isParsing, setIsParsing] = useState(false);
   const [parsedChampions, setParsedChampions] = useState<ChampionPatchDiff[]>([]);
   const [sanityWarnings, setSanityWarnings] = useState<string[]>([]);
   const [parseMeta, setParseMeta] = useState<{ engine: string; latencyMs: number } | null>(null);
@@ -116,8 +111,6 @@ export default function App() {
     const { latestRes, diffsRes } = bundle;
     setLatestPatch(latestRes.patch);
     if (latestRes.synced && latestRes.patch && diffsRes) {
-      const dispVer = latestRes.patch.display_version || latestRes.patch.version;
-      setPatchVersion(dispVer);
       setAutoChampions(diffsRes.champions);
       setAutoItems(diffsRes.items);
       setAutoRunes(diffsRes.runes ?? []);
@@ -180,7 +173,7 @@ export default function App() {
   useEffect(() => {
     if (sourceMode !== 'ai-lab' || !labChampKey) return;
     const toVer = latestPatch?.version ?? '';
-    const recKey = `${locale}:${toVer}:${labChampKey}:${selectedRole || 'auto'}:${selectedMap}:${targetProfile}:${gameState}`;
+    const recKey = `${locale}:${toVer}:${labChampKey}:${selectedRole || 'auto'}:${selectedMap}:${targetProfile}:${gameState}:${offMeta}`;
     if (lastRecRequestKeyRef.current === recKey) return;
 
     lastRecRequestKeyRef.current = recKey;
@@ -195,6 +188,7 @@ export default function App() {
         role: selectedRole || null,
         game_map: selectedMap,
         game_state: gameState,
+        off_meta: offMeta,
         to_version: latestPatch?.version ?? null,
         use_ai: true,
         lang: locale,
@@ -224,6 +218,7 @@ export default function App() {
     selectedMap,
     targetProfile,
     gameState,
+    offMeta,
     locale,
     latestPatch?.version,
     t.aiBuildError,
@@ -269,12 +264,13 @@ export default function App() {
       gameMap: MapKey
     ) => {
       const itemIds = variation.items.map((i) => i.item_id);
-      const simSig = `${locale}:${champKey}:${role}:${gameMap}:${targetProfile}:${variation.playstyle}:${variation.keystone.key}:${itemIds.join(',')}`;
+      const effectiveKeystone = variation.rune_page ? variation.keystone.key : null;
+      const simSig = `${locale}:${champKey}:${role}:${gameMap}:${targetProfile}:${variation.playstyle}:${effectiveKeystone ?? 'mayhem'}:${itemIds.join(',')}`;
       if (lastSimRequestKeyRef.current === simSig) return;
 
       lastSimRequestKeyRef.current = simSig;
       setSelectedItemIds(itemIds);
-      setSelectedKeystoneKey(variation.keystone.key);
+      setSelectedKeystoneKey(effectiveKeystone);
       setIsSimulating(true);
 
       const matchingAuto = autoChampions.find((c) => c.entity_key === champKey);
@@ -286,11 +282,11 @@ export default function App() {
           target_profile: targetProfile,
           patch_diff: matchingAuto ? matchingAuto.diff : null,
           from_version: matchingAuto ? prevPatchVersion : null,
-          keystone_key: variation.keystone.key,
+          keystone_key: effectiveKeystone,
           role,
           game_map: gameMap,
           lang: locale,
-          raw_patch_text: `Studio Simulation (${variation.playstyle} / ${variation.keystone.key} / ${role} / ${gameMap})`,
+          raw_patch_text: `Studio Simulation (${variation.playstyle} / ${effectiveKeystone ?? 'mayhem'} / ${role} / ${gameMap})`,
         });
         setSimState({ locale, data: res });
       } catch (err) {
@@ -320,32 +316,6 @@ export default function App() {
         engine: `auto-diff (${fromDisp} -> ${toDisp})`,
         latencyMs: 0,
       });
-    } else if (mode === 'manual') {
-      setActiveFromVersion(null);
-      setParsedChampions([]);
-      setSelectedChampKey('');
-      setParseMeta(null);
-    }
-  };
-
-  const handleParse = async () => {
-    setError(null);
-    setIsParsing(true);
-    setSimState(null);
-    setParseMeta(null);
-    setActiveFromVersion(null);
-    try {
-      const res = await api.parsePatch(rawText, patchVersion);
-      setParsedChampions(res.payload.champions);
-      setSanityWarnings(res.sanity_warnings);
-      setParseMeta({ engine: res.engine_used, latencyMs: res.latency_ms });
-      if (res.payload.champions.length > 0) {
-        setSelectedChampKey(res.payload.champions[0].champion_key);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t.parseError);
-    } finally {
-      setIsParsing(false);
     }
   };
 
@@ -371,10 +341,7 @@ export default function App() {
         keystone_key: selectedKeystoneKey,
         game_map: selectedMap,
         lang: locale,
-        raw_patch_text:
-          sourceMode === 'auto'
-            ? `Auto Patch Diff ${activeFromVersion ?? ''} -> ${latestPatch?.version ?? ''}`
-            : rawText,
+        raw_patch_text: `Auto Patch Diff ${activeFromVersion ?? ''} -> ${latestPatch?.version ?? ''}`,
       });
       setSimState({ locale, data: res });
     } catch (err) {
@@ -390,7 +357,6 @@ export default function App() {
     { mode: 'ai-lab', label: t.navBuildTitle },
     { mode: 'zero-day', label: t.navRadarTitle },
     { mode: 'auto', label: t.navDiffTitle },
-    { mode: 'manual', label: t.navSimTitle },
   ];
 
   return (
@@ -497,7 +463,7 @@ export default function App() {
             selectedMap={selectedMap}
             onChangeMap={(m) => {
               setSelectedMap(m);
-              if (m === 'aram') {
+              if (m === 'aram' || m === 'aram_mayhem') {
                 setSelectedRole('');
               }
             }}
@@ -506,6 +472,8 @@ export default function App() {
             gameState={gameState}
             onChangeGameState={(st) => setGameState(st)}
             onSelectAndGenerateState={(st) => setGameState(st)}
+            offMeta={offMeta}
+            onToggleOffMeta={() => setOffMeta((prev) => !prev)}
             isGenerating={isGeneratingBuilds}
             response={recommendResponse}
             simResponse={simResponse}
@@ -528,7 +496,7 @@ export default function App() {
               selectedMap={selectedMap}
               onChangeMap={(m) => {
                 setSelectedMap(m);
-                if (m === 'aram') {
+                if (m === 'aram' || m === 'aram_mayhem') {
                   setSelectedRole('');
                 }
               }}
@@ -570,27 +538,7 @@ export default function App() {
           </Suspense>
         )}
 
-        {sourceMode === 'manual' && (
-          <Suspense
-            fallback={
-              <div className="clean-card rounded-2xl p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
-                {t.loadingCharts}
-              </div>
-            }
-          >
-            <PatchInputPanel
-              rawText={rawText}
-              setRawText={setRawText}
-              patchVersion={patchVersion}
-              setPatchVersion={setPatchVersion}
-              onParse={handleParse}
-              isParsing={isParsing}
-            />
-          </Suspense>
-        )}
-
-        {(sourceMode === 'auto' || sourceMode === 'manual') && (
+        {sourceMode === 'auto' && (
           <>
             <DiffCardList
               champions={parsedChampions}
@@ -635,7 +583,7 @@ export default function App() {
 
         <footer className="mt-8 pt-5 border-t clean-divider text-center space-y-1.5 text-[11px] leading-relaxed text-slate-500">
           <div className="font-mono text-slate-400">
-            PatchDiff Sandbox <span className="text-amber-400 font-semibold">v2.0.1</span> · Open
+            PatchDiff Sandbox <span className="text-amber-400 font-semibold">v2.1.0</span> · Open
             Source (MIT) ·{' '}
             <a
               href="https://github.com/burakemrealp/PatchDiff_Sandbox"

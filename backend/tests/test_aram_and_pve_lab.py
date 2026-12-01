@@ -229,7 +229,8 @@ def test_objective_matrix_monster_caps_and_pve_lab_endpoint_25_locales(pve_clien
     d1 = r1.json()
     assert d1["cached"] is False
     objs = {o["monster_key"]: o for o in d1["report"]["objective_benchmarks"]}
-    assert objs["dragon"]["solo_kill_time_sec"] < objs["atakhan"]["solo_kill_time_sec"] < objs["baron"]["solo_kill_time_sec"]
+    assert "atakhan" not in objs
+    assert objs["dragon"]["solo_kill_time_sec"] < objs["turret_overgrowth"]["solo_kill_time_sec"] < objs["baron"]["solo_kill_time_sec"]
     assert objs["dragon"]["monster_name"] == "Elemental Ejderha"
 
     r2 = pve_client.post("/api/v1/pve-lab", json=payload)

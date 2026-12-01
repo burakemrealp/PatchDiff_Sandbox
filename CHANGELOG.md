@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-01
+
+### Added
+- **173-Champion Ranked-Faithful 16-Subclass Build Optimizer (`champion_archetypes.py`, `build_optimizer.py`):** Added authoritative Riot `tacticalInfo.damageType` (`kPhysical` / `kMagic` / `kMixed`), role flex rules, starting item & skill max order plans (`lane_plan`), Cassiopeia bootless 6-legendary handling, Yasuo/Yone crit caps, Urgot AS/crit guards, and an optional `off_meta` explorer toggle so standard Ranked builds remain 100% meta-disciplined while adapting dynamically to patch deltas.
+- **`ARAM: Mayhem` Mode & 5-Augment System (`mayhem_augment_engine.py`, `game_rules.py`):** Added `aram_mayhem` with verified official Riot KIWI Augment recommendations across `Prismatic`, `Gold`, and `Silver` tiers (Levels `1, 3, 7, 11, 15`, standard runes & Exhaust disabled, Map-12 item legality enforced).
+- **Season 2026 Item Passives & PvE Overgrowth Benchmark (`passive_and_rune_engine.py`, `pve_lab_engine.py`):** Modeled returning and new Season 2026 items (`3146` Hextech Gunblade, `3095` Stormrazor, `2510` Dusk and Dawn, `2512` Fiendhunter Bolts, `2517` Endless Hunger, `2520` Bastionbreaker, `2522` Actualizer, `6610` Sundered Sky, `6692` Eclipse, `6333` Death's Dance) and replaced removed `Atakhan` in PvE Lab with `turret_overgrowth`.
+
+### Changed
+- **UI & Mobile Usability Overhaul (`Geliştirmeler.docx`):** Replaced custom role SVGs with exact League Client position selector icons, simplified navigation to 3 core tabs (`Eşya & Rün`, `0. Gün Radarı`, `Yama Özeti & Hasar Simu`), adopted the clean editorial `Tasarım B2` accent bar without numbered SaaS icons, standardized `Tank` terminology across all 25 locales, converted the build row into a responsive mobile grid, and added touch-friendly non-sticky ability inspection.
+
 ## [2.0.1] - 2026-11-27
 
 ### Added

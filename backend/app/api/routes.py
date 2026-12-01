@@ -295,8 +295,8 @@ def get_zero_day_radar(
     ),
     game_map: str = Query(
         default="sr",
-        pattern="^(sr|aram|swiftplay)$",
-        description="Map or game mode (sr, aram, swiftplay)",
+        pattern="^(sr|aram|aram_mayhem|swiftplay)$",
+        description="Map or game mode (sr, aram, aram_mayhem, swiftplay)",
     ),
     limit: int = Query(default=8, ge=1, le=25, description="Maximum champions returned per radar bucket"),
     lang: str = Query(default="tr_TR", description="Official League of Legends locale code"),
@@ -314,7 +314,7 @@ def get_zero_day_radar(
 
     riot_locale, _, _ = normalize_locale(lang)
     cache_key = (
-        f"patchdiff:radar:v3:{resolved_ver}:{target_profile}:{game_map}:{limit}:{riot_locale}"
+        f"patchdiff:radar:v4:{resolved_ver}:{target_profile}:{game_map}:{limit}:{riot_locale}"
     )
 
     try:
@@ -461,8 +461,8 @@ def recommend_builds(request: RecommendBuildsRequest, db: Session = Depends(get_
 
     riot_locale, _, _ = normalize_locale(request.lang)
     cache_key = (
-        f"patchdiff:rec:v10:{resolved_ver}:{request.champion_key}:"
-        f"{request.target_profile}:{request.role or 'auto'}:{request.game_map}:{request.game_state}:{int(request.use_ai)}:{riot_locale}"
+        f"patchdiff:rec:v11:{resolved_ver}:{request.champion_key}:"
+        f"{request.target_profile}:{request.role or 'auto'}:{request.game_map}:{request.game_state}:{int(request.off_meta)}:{int(request.use_ai)}:{riot_locale}"
     )
 
     try:
@@ -488,6 +488,7 @@ def recommend_builds(request: RecommendBuildsRequest, db: Session = Depends(get_
             role=request.role,
             game_map=request.game_map,
             game_state=request.game_state,
+            off_meta=request.off_meta,
         )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -540,7 +541,7 @@ def run_pve_lab(request: PvELabRequest, db: Session = Depends(get_db)):
         f"{request.role}:{request.game_map}:{riot_locale}"
     )
     digest = hashlib.sha256(raw_sig.encode("utf-8")).hexdigest()[:24]
-    cache_key = f"patchdiff:pve:v1:{request.champion_key}:{digest}"
+    cache_key = f"patchdiff:pve:v2:{request.champion_key}:{digest}"
 
     try:
         cached_raw = redis_client.get(cache_key)

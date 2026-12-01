@@ -15,7 +15,7 @@ WAVECLEAR_CHECKPOINTS: List[Dict[str, Any]] = [
 
 EPIC_MONSTERS: List[Dict[str, Any]] = [
     {"key": "dragon", "name": "Elemental Dragon", "level": 9, "hp": 5730.0, "armor": 21.0, "mr": 30.0},
-    {"key": "atakhan", "name": "Atakhan", "level": 13, "hp": 9800.0, "armor": 90.0, "mr": 70.0},
+    {"key": "turret_overgrowth", "name": "Reinforced Turret (Crystalline Overgrowth)", "level": 11, "hp": 7800.0, "armor": 70.0, "mr": 70.0},
     {"key": "baron", "name": "Baron Nashor", "level": 16, "hp": 13800.0, "armor": 120.0, "mr": 70.0},
 ]
 
@@ -24,7 +24,7 @@ class PvELabEngine:
     """
     Computes deterministic League of Legends PvE metrics:
       1. Minion Waveclear Breakpoints at Minutes 5, 9, and 14 (exact AP/AD caster one-shot thresholds),
-      2. Epic Monster Solo Kill Speeds (Elemental Dragon, Atakhan, Baron Nashor) with riot monster caps.
+      2. Season 2026 Objective & Turret Plate Solo-Kill Speeds (Elemental Dragon, Reinforced Turret, Baron Nashor) with monster caps.
     """
 
     @staticmethod
@@ -122,7 +122,7 @@ class PvELabEngine:
         n_levels = max(16, int(rules["max_level"]))
 
         aram_mods: Optional[Dict[str, Any]] = None
-        if rules["game_map"] == "aram":
+        if rules["game_map"] in ("aram", "aram_mayhem"):
             aram_mods = aram_modifiers_override or AramBalanceService.get_champion_aram_modifiers(champion_key)
             rules["aram_modifiers"] = aram_mods
         else:
