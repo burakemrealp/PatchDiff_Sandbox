@@ -9,7 +9,19 @@ import {
   type MouseEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Search,
+  ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
+  Swords,
+  X,
+} from 'lucide-react';
 import { api } from '../services/api';
 import { useLanguage } from '../i18n/LanguageContext';
 import type {
@@ -17,12 +29,15 @@ import type {
   ChampionSummary,
   FeedbackSummaryResponse,
   GameStateKey,
+  MacroStrategyKey,
   MapKey,
   PvELabReport,
   RecommendBuildsResponse,
   RecommendedVariation,
   RoleKey,
   SimulateResponse,
+  TeamDamageProfileKey,
+  TeamFrontlineKey,
 } from '../types/api';
 import {
   fetchChampionKitAssets,
@@ -73,6 +88,16 @@ interface AIBuildLabProps {
   onSelectAndGenerateState: (state: GameStateKey) => void;
   offMeta?: boolean;
   onToggleOffMeta?: () => void;
+  opponentChampKey?: string | null;
+  onChangeOpponent?: (key: string | null) => void;
+  teamDamageProfile?: TeamDamageProfileKey;
+  onChangeTeamDamage?: (tdp: TeamDamageProfileKey) => void;
+  teamFrontline?: TeamFrontlineKey;
+  onChangeTeamFrontline?: (tfl: TeamFrontlineKey) => void;
+  macroStrategy?: MacroStrategyKey;
+  onChangeMacroStrategy?: (macro: MacroStrategyKey) => void;
+  enemyThreats?: string[];
+  onToggleEnemyThreat?: (threat: string) => void;
   isGenerating: boolean;
   response: RecommendBuildsResponse | null;
   simResponse: SimulateResponse | null;
@@ -85,7 +110,7 @@ interface AIBuildLabProps {
   ) => void;
 }
 
-type DetailTab = 'curve' | 'pve' | 'trap';
+type DetailTab = 'timeline' | 'curve' | 'pve' | 'trap';
 
 function formatCompactItemStats(
   stats: Record<string, number>,
@@ -126,6 +151,16 @@ export function AIBuildLab({
   onSelectAndGenerateState,
   offMeta = false,
   onToggleOffMeta,
+  opponentChampKey = null,
+  onChangeOpponent,
+  teamDamageProfile = 'balanced',
+  onChangeTeamDamage,
+  teamFrontline = 'standard',
+  onChangeTeamFrontline,
+  macroStrategy = 'standard',
+  onChangeMacroStrategy,
+  enemyThreats = [],
+  onToggleEnemyThreat,
   isGenerating,
   response,
   simResponse,
@@ -136,7 +171,8 @@ export function AIBuildLab({
 
   const [selectedVariationIdx, setSelectedVariationIdx] = useState(0);
   const [selectedItemIdx, setSelectedItemIdx] = useState(0);
-  const [detailTab, setDetailTab] = useState<DetailTab>('curve');
+  const [detailTab, setDetailTab] = useState<DetailTab>('timeline');
+  const [lobbyDrawerOpen, setLobbyDrawerOpen] = useState(false);
   const [hoveredSpell, setHoveredSpell] = useState<{
     championKey: string;
     slot: 'P' | 'Q' | 'W' | 'E' | 'R';
@@ -931,6 +967,235 @@ export function AIBuildLab({
         gameMap={resolvedMap}
       />
 
+      {/* COMPACT MATCHUP & MULTI-PARAMETER LOBBY STRIP */}
+      <section className="clean-card rounded-2xl p-3.5 sm:px-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300">
+              <Swords className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>{t.vsOpponentLabel}:</span>
+            </div>
+
+            {onChangeOpponent && (
+              <div className="inline-flex items-center gap-1.5">
+                {opponentChampKey && (
+                  <ChampionAvatar
+                    championKey={opponentChampKey}
+                    name={
+                      champions.find((c) => c.key === opponentChampKey)?.name || opponentChampKey
+                    }
+                    ddragonVersion={ddragonVersion}
+                    size="sm"
+                    shape="circle"
+                  />
+                )}
+                <select
+                  aria-label={t.vsOpponentLabel}
+                  value={opponentChampKey || ''}
+                  onChange={(e) => onChangeOpponent(e.target.value || null)}
+                  className="clean-soft rounded-lg px-2.5 py-1.5 text-xs text-slate-100 bg-slate-900/90 border border-slate-700/70 focus:outline-none focus:border-amber-500/70 cursor-pointer"
+                >
+                  <option value="">{t.selectOpponentPlaceholder}</option>
+                  {champions
+                    .filter((c) => c.key !== selectedChampionKey)
+                    .map((c) => (
+                      <option key={c.key} value={c.key}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
+                {opponentChampKey && (
+                  <button
+                    type="button"
+                    title={t.clearOpponentLabel}
+                    onClick={() => onChangeOpponent(null)}
+                    className="p-1 rounded-md clean-soft text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {report?.coach_blueprint?.matchup_analysis && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                  report.coach_blueprint.matchup_analysis.survival_verdict === 'LETHAL_RISK'
+                    ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                    : report.coach_blueprint.matchup_analysis.survival_verdict === 'CAUTION'
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                      : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                }`}
+              >
+                <ShieldAlert className="w-3 h-3 shrink-0" />
+                <span>
+                  {report.coach_blueprint.matchup_analysis.survival_verdict_label ||
+                    report.coach_blueprint.matchup_analysis.survival_verdict}
+                </span>
+                <span className="font-mono opacity-80">
+                  ({t.levelShort}6: {Math.round(report.coach_blueprint.matchup_analysis.enemy_lvl6_combo)} /{' '}
+                  {Math.round(report.coach_blueprint.matchup_analysis.my_lvl6_hp)} HP)
+                </span>
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {report?.game_context?.season_physics && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full clean-soft text-[11px] font-mono text-cyan-300">
+                <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
+                <span>
+                  S{report.game_context.season_physics.display_season} ·{' '}
+                  {Math.round(
+                    report.game_context.season_physics.base_crit_damage_multiplier * 100
+                  )}
+                  % Crit · AS {report.game_context.season_physics.attack_speed_cap}
+                </span>
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setLobbyDrawerOpen((prev) => !prev)}
+              aria-expanded={lobbyDrawerOpen}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                lobbyDrawerOpen ||
+                enemyThreats.length > 0 ||
+                teamDamageProfile !== 'balanced' ||
+                teamFrontline !== 'standard' ||
+                macroStrategy !== 'standard'
+                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
+                  : 'clean-soft border-transparent text-slate-300 hover:text-white'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{t.lobbyParamsBtn}</span>
+              {report?.coach_blueprint?.active_parameters_count && (
+                <span className="px-1.5 py-0.2 rounded-full bg-slate-900/80 font-mono text-[10px] text-amber-300">
+                  {report.coach_blueprint.active_parameters_count} {t.paramsActiveSuffix}
+                </span>
+              )}
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${
+                  lobbyDrawerOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {lobbyDrawerOpen && (
+          <div className="pt-3 border-t clean-divider space-y-2.5">
+            {onToggleEnemyThreat && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    ['heavy_heal', t.threatHeavyHeal],
+                    ['heavy_shield', t.threatHeavyShield],
+                    ['crit_heavy', t.threatCritHeavy],
+                    ['true_damage', t.threatTrueDamage],
+                    ['knockup_cc', t.threatKnockupCc],
+                    ['hard_stun_cc', t.threatHardStunCc],
+                    ['burst_assassin', t.threatBurstAssassin],
+                    ['poke_siege', t.threatPokeSiege],
+                  ] as const
+                ).map(([threatKey, label]) => {
+                  const active = enemyThreats.includes(threatKey);
+                  return (
+                    <button
+                      key={threatKey}
+                      type="button"
+                      onClick={() => onToggleEnemyThreat(threatKey)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
+                        active
+                          ? 'border-rose-400/60 bg-rose-500/15 text-rose-200'
+                          : 'clean-soft border-transparent text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {onChangeTeamDamage &&
+                (
+                  [
+                    ['full_ad', t.teamFullAd],
+                    ['full_ap', t.teamFullAp],
+                  ] as const
+                ).map(([val, label]) => {
+                  const active = teamDamageProfile === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => onChangeTeamDamage(active ? 'balanced' : val)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
+                        active
+                          ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
+                          : 'clean-soft border-transparent text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+
+              {onChangeTeamFrontline &&
+                (
+                  [
+                    ['none', t.teamNoFrontline],
+                    ['strong_enchanter', t.teamEnchanter],
+                  ] as const
+                ).map(([val, label]) => {
+                  const active = teamFrontline === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => onChangeTeamFrontline(active ? 'standard' : val)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
+                        active
+                          ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
+                          : 'clean-soft border-transparent text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+
+              {onChangeMacroStrategy &&
+                (
+                  [
+                    ['splitpush', t.macroSplitpush],
+                    ['teamfight', t.macroTeamfight],
+                  ] as const
+                ).map(([val, label]) => {
+                  const active = macroStrategy === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => onChangeMacroStrategy(active ? 'standard' : val)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
+                        active
+                          ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
+                          : 'clean-soft border-transparent text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* LOADING STATE WHEN SWITCHING CHAMPION / MAP / STATE */}
       {isGenerating && (
         <div className="clean-card rounded-2xl p-8 flex items-center justify-center gap-2.5 text-sm text-slate-300">
@@ -1058,35 +1323,66 @@ export function AIBuildLab({
 
               {/* Calm 1-Line Item & Official Shop Recipe Caption */}
               {selectedItem && (
-                <div className="pt-3 border-t clean-divider flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0">
-                    <strong className="text-white">{selectedItem.name}</strong>
-                    <span className="text-slate-400 ms-1.5">
-                      · {formatCompactItemStats(selectedItem.stats, statLabelsMap) || `${selectedItem.gold_total}g`}
-                    </span>
+                <div className="pt-3 border-t clean-divider space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <strong className="text-white">{selectedItem.name}</strong>
+                      <span className="text-slate-400 ms-1.5">
+                        · {formatCompactItemStats(selectedItem.stats, statLabelsMap) || `${selectedItem.gold_total}g`}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                      <span>{t.recipeLabel}:</span>
+                      {selectedComponents.length > 0 ? (
+                        selectedComponents.map((comp, cIdx) => (
+                          <span
+                            key={`${comp.itemId}-${cIdx}`}
+                            className="inline-flex items-center gap-1 clean-soft rounded-md px-1.5 py-0.5 text-slate-200"
+                          >
+                            <ItemIcon
+                              iconUrl={comp.iconUrl}
+                              name={comp.name}
+                              gold={comp.gold}
+                              size="sm"
+                            />
+                            <span className="truncate max-w-24">{comp.name}</span>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="font-mono">{t.baseItemLabel}</span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
-                    <span>{t.recipeLabel}:</span>
-                    {selectedComponents.length > 0 ? (
-                      selectedComponents.map((comp, cIdx) => (
-                        <span
-                          key={`${comp.itemId}-${cIdx}`}
-                          className="inline-flex items-center gap-1 clean-soft rounded-md px-1.5 py-0.5 text-slate-200"
-                        >
-                          <ItemIcon
-                            iconUrl={comp.iconUrl}
-                            name={comp.name}
-                            gold={comp.gold}
-                            size="sm"
-                          />
-                          <span className="truncate max-w-24">{comp.name}</span>
-                        </span>
-                      ))
-                    ) : (
-                      <span className="font-mono">{t.baseItemLabel}</span>
-                    )}
-                  </div>
+                  {selectedItem.coach_tip && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="clean-soft rounded-xl p-2.5 space-y-1">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                          {t.coachWhenToBuy}
+                        </div>
+                        <p className="text-[11px] text-slate-200 leading-snug">
+                          {selectedItem.coach_tip.when_to_buy}
+                        </p>
+                      </div>
+                      <div className="clean-soft rounded-xl p-2.5 space-y-1">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+                          {t.coachHowToUse}
+                        </div>
+                        <p className="text-[11px] text-slate-200 leading-snug">
+                          {selectedItem.coach_tip.how_to_use}
+                        </p>
+                      </div>
+                      <div className="clean-soft rounded-xl p-2.5 space-y-1">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-rose-400">
+                          {t.coachMistakeAvoid}
+                        </div>
+                        <p className="text-[11px] text-slate-200 leading-snug">
+                          {selectedItem.coach_tip.mistake_to_avoid}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1340,6 +1636,7 @@ export function AIBuildLab({
               <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar text-xs sm:text-sm font-semibold">
                 {(
                   [
+                    ['timeline', t.tabTimeline],
                     ['curve', t.tabPowerCurve],
                     ['pve', t.pveWaveclearHeading],
                     ['trap', t.trapSectionTitle],
@@ -1379,6 +1676,102 @@ export function AIBuildLab({
             </div>
 
             <div className="p-4 sm:p-6">
+              {detailTab === 'timeline' && report.coach_blueprint && (
+                <div className="space-y-4">
+                  {report.coach_blueprint.matchup_analysis && (
+                    <div className="clean-soft rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div className="space-y-0.5">
+                        <div className="font-bold text-white">
+                          {report.champion_name} vs {report.coach_blueprint.matchup_analysis.opponent_name}
+                        </div>
+                        <p className="text-slate-300 leading-relaxed">
+                          {report.coach_blueprint.matchup_analysis.lane_rule}
+                        </p>
+                      </div>
+                      <span className="font-mono text-[11px] text-amber-300 clean-card px-2.5 py-1 rounded-lg">
+                        Lv6: {Math.round(report.coach_blueprint.matchup_analysis.enemy_lvl6_combo)} vs{' '}
+                        {Math.round(report.coach_blueprint.matchup_analysis.my_lvl6_hp)} HP
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {report.coach_blueprint.phases.map((ph, pIdx) => (
+                      <div key={ph.phase_key} className="clean-soft rounded-xl p-4 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0">
+                              {pIdx + 1}
+                            </span>
+                            <h4 className="text-sm font-bold text-white truncate">{ph.title}</h4>
+                          </div>
+                          <span className="text-[11px] font-mono text-cyan-300 shrink-0">
+                            {ph.time_window}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {ph.items.map((it, idx) => {
+                            const isSitOn = ph.sit_on_component?.item_id === it.item_id;
+                            return (
+                              <div
+                                key={`${ph.phase_key}-${it.item_id}-${idx}`}
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs border ${
+                                  isSitOn
+                                    ? 'border-amber-500/50 bg-amber-500/10 text-amber-200'
+                                    : 'clean-card border-transparent text-slate-200'
+                                }`}
+                              >
+                                <ItemIcon
+                                  iconUrl={it.icon_url}
+                                  name={it.name}
+                                  gold={it.gold_total}
+                                  size="sm"
+                                />
+                                <span className="font-medium truncate max-w-28">{it.name}</span>
+                                <span className="font-mono text-[10px] text-slate-400">
+                                  {it.gold_total}g
+                                </span>
+                                {isSitOn && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+                                    {t.sitOnBadge}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                          {ph.highlight_rune && (
+                            <div className="inline-flex items-center gap-1.5 clean-card rounded-lg px-2 py-1 text-xs text-emerald-300">
+                              <RuneEmblem
+                                name={ph.highlight_rune.name}
+                                iconUrl={resolveRuneIconUrl(
+                                  ph.highlight_rune.key,
+                                  ph.highlight_rune.icon_url
+                                )}
+                                size="sm"
+                              />
+                              <span className="font-medium">{ph.highlight_rune.name}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-slate-300 leading-relaxed">{ph.tactical_rule}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {report.coach_blueprint.penetration_breakpoint && (
+                    <div className="clean-soft rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                      <span>{report.coach_blueprint.penetration_breakpoint.note}</span>
+                      <span className="font-mono font-bold text-amber-400 shrink-0">
+                        {report.coach_blueprint.penetration_breakpoint.stat} ≥{' '}
+                        {Math.round(report.coach_blueprint.penetration_breakpoint.threshold)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {detailTab === 'curve' && (
                 <div className="space-y-4">
                   <Suspense

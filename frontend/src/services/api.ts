@@ -8,6 +8,7 @@ import type {
   HealthResponse,
   ItemSummary,
   LatestPatchResponse,
+  MacroStrategyKey,
   MapKey,
   ParsePatchResponse,
   PatchDiffsResponse,
@@ -15,7 +16,10 @@ import type {
   RecommendBuildsResponse,
   RoleKey,
   SimulateResponse,
+  SummonerSpellKey,
   SyncPatchResponse,
+  TeamDamageProfileKey,
+  TeamFrontlineKey,
   ZeroDayRadarResponse,
 } from '../types/api';
 
@@ -102,6 +106,12 @@ export const api = {
     game_map?: MapKey;
     game_state?: GameStateKey;
     off_meta?: boolean;
+    opponent_champion_key?: string | null;
+    team_damage_profile?: TeamDamageProfileKey;
+    team_frontline?: TeamFrontlineKey;
+    macro_strategy?: MacroStrategyKey;
+    enemy_threats?: string[];
+    summoner_spell?: SummonerSpellKey;
     to_version?: string | null;
     use_ai?: boolean;
     lang?: string;

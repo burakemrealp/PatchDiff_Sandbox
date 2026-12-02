@@ -82,9 +82,9 @@ class DDragonSyncService:
         return valid[:count]
 
     @staticmethod
-    def parse_item_stats(raw_item: Dict[str, Any]) -> Dict[str, float]:
+    def parse_item_stats(raw_item: Dict[str, Any]) -> Dict[str, Any]:
         """Extracts normalized combat stats from DDragon item['stats'] and HTML <stats> blocks (TR & EN)."""
-        parsed: Dict[str, float] = {}
+        parsed: Dict[str, Any] = {}
 
         # 1. Direct JSON stats mapping
         raw_stats = raw_item.get("stats") or {}
@@ -144,6 +144,15 @@ class DDragonSyncService:
             parsed["ap_multiplier"] = round(float(ap_mult_tr.group(1)) / 100.0, 4)
         elif ap_mult_en:
             parsed["ap_multiplier"] = round(float(ap_mult_en.group(1)) / 100.0, 4)
+
+        # 4. Internal season/map & recipe metadata (underscore-prefixed; ignored by stat diffing)
+        maps_meta = raw_item.get("maps") or {}
+        if maps_meta:
+            parsed["_map_11"] = bool(maps_meta.get("11", True))
+            parsed["_map_12"] = bool(maps_meta.get("12", True))
+        from_list = raw_item.get("from") or []
+        if from_list:
+            parsed["_from"] = [str(x) for x in from_list]
 
         return parsed
 

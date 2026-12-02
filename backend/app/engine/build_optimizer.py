@@ -16,6 +16,10 @@ from app.engine.game_state_pivot_engine import (
     is_comeback_anchor_item,
     select_game_state_boot_override,
 )
+from app.engine.matchup_and_coach_engine import (
+    compute_contextual_item_score_delta,
+    normalize_match_context,
+)
 from app.engine.mayhem_augment_engine import MayhemAugmentEngine
 from app.engine.passive_and_rune_engine import SUPPORTED_KEYSTONES
 from app.engine.stat_aggregator import StatAggregator
@@ -366,6 +370,7 @@ def infer_champion_profile(
         "is_marksman": is_marksman,
         "is_tank": is_tank,
         "uses_mana": uses_mana,
+        "partype": partype or "Mana",
         "attack_range": attack_range,
         "is_melee": is_melee,
         "is_ranged": is_ranged,
@@ -395,6 +400,7 @@ def filter_candidate_items(
     items: List[Dict[str, Any]],
     profile: Dict[str, Any],
     game_map: str = "sr",
+    rules: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Filters out items incompatible with the active map, champion subclass, and Ranked discipline
@@ -405,6 +411,7 @@ def filter_candidate_items(
     valid: List[Dict[str, Any]] = []
     seen_ids: Set[str] = set()
     is_aram_family = game_map in ("aram", "aram_mayhem")
+    aram_disabled = set((rules or {}).get("season_physics", {}).get("aram_disabled_ids") or ARAM_DISABLED_ITEM_IDS)
     off_meta = bool(profile.get("off_meta", False))
     subclass = str(profile.get("subclass") or "")
     dmg_type = str(profile.get("damage_type") or "")
@@ -423,7 +430,7 @@ def filter_candidate_items(
             continue
         seen_ids.add(iid)
 
-        if is_aram_family and iid in ARAM_DISABLED_ITEM_IDS:
+        if is_aram_family and iid in aram_disabled:
             continue
 
         gold = int(item.get("gold_total", 0))
@@ -542,27 +549,42 @@ def select_optimal_boot(
     playstyle: str,
     target_profile: str,
     rules: Dict[str, Any],
+    match_context: Optional[Dict[str, Any]] = None,
 ) -> Optional[Dict[str, Any]]:
     """
-    Selects the best boot item for the champion subclass, playstyle, map mode, and Season 16 Role Quest.
+    Selects the best boot item for the champion subclass, playstyle, map mode,
+    matchup threats (knockup vs hard stun CC, physical burst), and active Season rules.
     Returns None when champion_key == 'Cassiopeia' (cannot purchase boots).
     """
     if profile.get("cannot_buy_boots"):
         return None
 
     is_aram_family = str(rules.get("game_map", "sr")) in ("aram", "aram_mayhem")
+    season_phys = rules.get("season_physics") or {}
+    aram_disabled = set(season_phys.get("aram_disabled_ids") or ARAM_DISABLED_ITEM_IDS)
+    tier3_boot_ids = set(season_phys.get("tier3_boot_ids") or [])
+    threats = set((match_context or {}).get("enemy_threats") or [])
+    opp_traits = (match_context or {}).get("opponent_traits") or {}
+
     boots = {
         str(i["item_id"]): i
         for i in all_items
         if _is_boot_item(i)
         and int(i.get("gold_total", 0)) >= 900
-        and not (is_aram_family and str(i["item_id"]) in ARAM_DISABLED_ITEM_IDS)
+        and not (is_aram_family and str(i["item_id"]) in aram_disabled)
     }
     if not boots:
         return None
 
     use_tier3 = bool(rules.get("tier3_boots")) and not is_aram_family
     subclass = str(profile.get("subclass") or "")
+    knockup_only = "knockup_cc" in threats and "hard_stun_cc" not in threats
+    need_tenacity = "hard_stun_cc" in threats
+    need_steelcaps = (
+        "crit_heavy" in threats
+        or ("burst_assassin" in threats and opp_traits.get("damage_type") == "physical")
+        or (opp_traits.get("is_allin_burst") and opp_traits.get("damage_type") == "physical")
+    )
 
     if use_tier3:
         if profile["is_tank"] or subclass in ("juggernaut", "engage_tank_support"):
@@ -580,6 +602,9 @@ def select_optimal_boot(
             preferred = ["3172", "3006", "3171", "3174"]
         else:
             preferred = ["3171", "3174", "3173", "3170", "3158", "3047"]
+        if tier3_boot_ids:
+            # Keep dynamically discovered Tier-3 boots prioritized when present
+            preferred = [pid for pid in preferred if (pid in tier3_boot_ids or pid not in boots or int(boots[pid].get("gold_total", 0)) < 1500)] + sorted(tier3_boot_ids)
     else:
         if subclass in ("enchanter_support",):
             preferred = ["3158", "3009", "3111", "3047"]
@@ -602,6 +627,14 @@ def select_optimal_boot(
             preferred = ["3158", "3009", "3111", "3047"]
         else:
             preferred = ["3158", "3047", "3111", "3006", "3009"]
+
+    if knockup_only:
+        # Tenacity has 0% effect on knockups: deprioritize Mercury's Treads (3111 / 3173)
+        preferred = [pid for pid in preferred if pid not in ("3111", "3173")] + [pid for pid in preferred if pid in ("3111", "3173")]
+    elif need_tenacity and not use_tier3:
+        preferred = ["3111"] + [pid for pid in preferred if pid != "3111"]
+    elif need_steelcaps and not use_tier3:
+        preferred = ["3047"] + [pid for pid in preferred if pid != "3047"]
 
     chosen = next((boots[pid] for pid in preferred if pid in boots), next(iter(boots.values())))
     slot_type = (
@@ -766,6 +799,8 @@ class BuildOptimizerEngine:
         profile: Dict[str, Any],
         rules: Dict[str, Any],
         game_state: str = "even",
+        patch_version: Optional[str] = None,
+        match_context: Optional[Dict[str, Any]] = None,
     ) -> Tuple[float, Dict[str, Any]]:
         curves = sim["level_curves"]
         max_idx = len(curves) - 1
@@ -782,7 +817,11 @@ class BuildOptimizerEngine:
         ttk_val = mid_share * lvl11["new_ttk_sec"] + late_share * lvl_late["new_ttk_sec"]
 
         stat_vecs = StatAggregator.compute_level_vectors(
-            base_stats, items, max_level=int(rules.get("max_level", 18))
+            base_stats,
+            items,
+            max_level=int(rules.get("max_level", 18)),
+            patch_version=patch_version,
+            season_physics=rules.get("season_physics"),
         )
         ehp_bonus = 1.0 + float(sim.get("active_effects", {}).get("ehp_bonus_pct", 0.0)) / 100.0
         phys_ehp_11 = float(stat_vecs["total_hp"][10] * (1.0 + stat_vecs["armor"][10] / 100.0) * ehp_bonus)
@@ -899,11 +938,21 @@ class BuildOptimizerEngine:
         gold_factor = ref_gold / max(9000.0, float(total_gold))
         gold_eff = round((burst_val + dps_val * 2.5) / (total_gold / 1000.0), 1)
 
+        is_tank_or_support = (
+            profile["is_tank"]
+            or subclass in ("vanguard_tank", "engage_tank_support", "enchanter_support")
+        ) and not off_meta
+        ehp_floor_bonus = (
+            avg_ehp_11 * (0.38 if profile["is_tank"] or subclass in ("vanguard_tank", "engage_tank_support") else 0.14)
+            + ah * (8.0 if subclass == "enchanter_support" else 0.0)
+        ) if is_tank_or_support else 0.0
+
         if objective == "burst":
             score = (
                 burst_val * 1.15
                 + dps_val * 0.85
                 + (1000.0 / max(0.5, ttk_val))
+                + ehp_floor_bonus
                 + mana_bonus
                 + kit_bonus
             ) * (0.85 + 0.15 * gold_factor)
@@ -912,6 +961,7 @@ class BuildOptimizerEngine:
                 dps_val * 3.8
                 + burst_val * 0.35
                 + (800.0 / max(0.5, ttk_val))
+                + ehp_floor_bonus
                 + mana_bonus
                 + kit_bonus
             ) * (0.85 + 0.15 * gold_factor)
@@ -935,6 +985,16 @@ class BuildOptimizerEngine:
             game_state=game_state,
             rules=rules,
         )
+        if match_context:
+            score += compute_contextual_item_score_delta(
+                items=items,
+                profile=profile,
+                stat_vecs=stat_vecs,
+                avg_ehp_11=avg_ehp_11,
+                rules=rules,
+                match_ctx=match_context,
+                game_state=game_state,
+            )
 
         metrics = {
             "lvl11_burst": lvl11["new_burst"],
@@ -974,10 +1034,13 @@ class BuildOptimizerEngine:
         top_pool_size: int = 16,
         off_meta: bool = False,
         patch_version: Optional[str] = None,
+        match_context: Optional[Dict[str, Any]] = None,
+        opponent_snapshot: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         Discovers 3 distinct full-build variations (6 items total, or 7 for SR ADC, or 6 legendaries for Cassiopeia)
-        with realistic buy order, starting item + skill max plan, and either full 9-slot runes or 5 ARAM: Mayhem Augments.
+        with realistic buy order, starting item + skill max plan, season-adaptive physics,
+        multi-parameter lobby/matchup context, and either full 9-slot runes or 5 ARAM: Mayhem Augments.
         """
         resolved_role = role or infer_default_role(tags, champion_key=champion_key)
         patch_signals = analyze_patch_diff_signals(champion_patch_diff or patch_diff)
@@ -991,11 +1054,21 @@ class BuildOptimizerEngine:
             role=resolved_role,
             off_meta=off_meta,
         )
-        rules = dict(resolve_effective_rules(role=resolved_role, game_map=game_map))
+        rules = dict(
+            resolve_effective_rules(
+                role=resolved_role,
+                game_map=game_map,
+                patch_version=patch_version,
+                items=candidate_items,
+                base_stats=base_stats,
+                db_runes=db_runes,
+            )
+        )
         rules["game_state"] = game_state
         rules["off_meta"] = bool(off_meta)
+        norm_match_ctx = normalize_match_context(match_context, opponent_snapshot)
 
-        filtered_items = filter_candidate_items(candidate_items, profile, game_map=game_map)
+        filtered_items = filter_candidate_items(candidate_items, profile, game_map=game_map, rules=rules)
         runes_enabled = bool(rules.get("runes_enabled", True))
         candidate_keystones = select_candidate_keystones(profile) if runes_enabled else [None]
         default_keystone = candidate_keystones[0] if (runes_enabled and candidate_keystones) else None
@@ -1011,6 +1084,7 @@ class BuildOptimizerEngine:
             role=resolved_role,
             game_map=rules["game_map"],
             patch_version=patch_version,
+            match_context=norm_match_ctx,
         )
 
         if effective_slots < 1:
@@ -1018,6 +1092,7 @@ class BuildOptimizerEngine:
                 "champion_key": champion_key,
                 "target_profile": target_profile_key,
                 "game_context": rules,
+                "match_context": norm_match_ctx,
                 "profile": profile,
                 "lane_plan": lane_plan,
                 "candidate_pool_size": len(filtered_items),
@@ -1029,7 +1104,14 @@ class BuildOptimizerEngine:
         used_signatures: Set[Tuple[Tuple[str, ...], Optional[str]]] = set()
 
         for obj in objectives:
-            base_boot = select_optimal_boot(candidate_items, profile, obj, target_profile_key, rules)
+            base_boot = select_optimal_boot(
+                candidate_items,
+                profile,
+                obj,
+                target_profile_key,
+                rules,
+                match_context=norm_match_ctx,
+            )
             boot = select_game_state_boot_override(candidate_items, profile, base_boot, game_state, rules)
             boot_list = [boot] if boot else []
 
@@ -1046,8 +1128,20 @@ class BuildOptimizerEngine:
                     keystone_key=default_keystone,
                     role=resolved_role,
                     game_map=game_map,
+                    patch_version=patch_version,
+                    opponent_snapshot=opponent_snapshot,
                 )
-                sc, _ = cls._score_simulation(sim, base_stats, boot_list + [it], obj, profile, rules, game_state=game_state)
+                sc, _ = cls._score_simulation(
+                    sim,
+                    base_stats,
+                    boot_list + [it],
+                    obj,
+                    profile,
+                    rules,
+                    game_state=game_state,
+                    patch_version=patch_version,
+                    match_context=norm_match_ctx,
+                )
                 single_scored.append((sc, it))
 
             single_scored.sort(key=lambda x: x[0], reverse=True)
@@ -1090,8 +1184,20 @@ class BuildOptimizerEngine:
                             keystone_key=default_keystone,
                             role=resolved_role,
                             game_map=game_map,
+                            patch_version=patch_version,
+                            opponent_snapshot=opponent_snapshot,
                         )
-                        sc, _ = cls._score_simulation(sim, base_stats, full_items, obj, profile, rules, game_state=game_state)
+                        sc, _ = cls._score_simulation(
+                            sim,
+                            base_stats,
+                            full_items,
+                            obj,
+                            profile,
+                            rules,
+                            game_state=game_state,
+                            patch_version=patch_version,
+                            match_context=norm_match_ctx,
+                        )
                         next_candidates.append((sc, combo))
 
                 if not next_candidates:
@@ -1117,6 +1223,7 @@ class BuildOptimizerEngine:
                             role=resolved_role,
                             game_map=game_map,
                             db_runes=db_runes,
+                            match_context=norm_match_ctx,
                         )
                         rune_stat_entry = {
                             "item_id": "rune_page_bonuses",
@@ -1135,8 +1242,20 @@ class BuildOptimizerEngine:
                             keystone_key=ks,
                             role=resolved_role,
                             game_map=game_map,
+                            patch_version=patch_version,
+                            opponent_snapshot=opponent_snapshot,
                         )
-                        sc, metrics = cls._score_simulation(sim, base_stats, sim_items, obj, profile, rules, game_state=game_state)
+                        sc, metrics = cls._score_simulation(
+                            sim,
+                            base_stats,
+                            sim_items,
+                            obj,
+                            profile,
+                            rules,
+                            game_state=game_state,
+                            patch_version=patch_version,
+                            match_context=norm_match_ctx,
+                        )
                         final_ranked.append(
                             {
                                 "signature": (item_sig, ks),
@@ -1170,8 +1289,20 @@ class BuildOptimizerEngine:
                         keystone_key=None,
                         role=resolved_role,
                         game_map=game_map,
+                        patch_version=patch_version,
+                        opponent_snapshot=opponent_snapshot,
                     )
-                    sc, metrics = cls._score_simulation(sim, base_stats, ordered_items, obj, profile, rules, game_state=game_state)
+                    sc, metrics = cls._score_simulation(
+                        sim,
+                        base_stats,
+                        ordered_items,
+                        obj,
+                        profile,
+                        rules,
+                        game_state=game_state,
+                        patch_version=patch_version,
+                        match_context=norm_match_ctx,
+                    )
                     mayhem_augments = MayhemAugmentEngine.recommend_augments(
                         champion_key=champion_key,
                         profile=profile,
@@ -1214,6 +1345,7 @@ class BuildOptimizerEngine:
             "champion_key": champion_key,
             "target_profile": target_profile_key,
             "game_context": rules,
+            "match_context": norm_match_ctx,
             "profile": profile,
             "lane_plan": lane_plan,
             "candidate_pool_size": len(filtered_items),

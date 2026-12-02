@@ -70,6 +70,38 @@ class RecommendBuildsRequest(BaseModel):
         default=False,
         description="When True, unlocks off-meta / hybrid item exploration instead of strict Ranked discipline",
     )
+    opponent_champion_key: Optional[str] = Field(
+        default=None,
+        description="Optional lane opponent champion key for bilateral survival math and matchup counter-items",
+    )
+    team_damage_profile: Literal["balanced", "full_ad", "full_ap"] = Field(
+        default="balanced",
+        description="Allied team damage distribution (balanced, full_ad, full_ap)",
+    )
+    team_frontline: Literal["standard", "none", "strong_enchanter"] = Field(
+        default="standard",
+        description="Allied frontline / support composition (standard, none, strong_enchanter)",
+    )
+    macro_strategy: Literal["standard", "splitpush", "teamfight"] = Field(
+        default="standard",
+        description="Primary macro win condition (standard, splitpush, teamfight)",
+    )
+    enemy_threats: List[str] = Field(
+        default_factory=list,
+        description="Optional enemy lobby threat tags (heavy_heal, heavy_shield, crit_heavy, true_damage, knockup_cc, hard_stun_cc, burst_assassin, poke_siege)",
+    )
+    summoner_spell: Literal[
+        "auto",
+        "flash_ignite",
+        "flash_tp",
+        "flash_ghost",
+        "flash_cleanse",
+        "flash_barrier",
+        "flash_exhaust",
+    ] = Field(
+        default="auto",
+        description="Selected summoner spell setup",
+    )
     to_version: Optional[str] = Field(
         default=None, description="Optional target patch version (defaults to latest synced patch)"
     )

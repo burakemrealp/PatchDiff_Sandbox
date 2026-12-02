@@ -12,6 +12,7 @@ from app.core.versioning import (
 from app.engine.build_optimizer import BuildOptimizerEngine, filter_candidate_items
 from app.engine.combat_simulator import CombatSimulator
 from app.engine.game_state_pivot_engine import GameStatePivotEngine
+from app.engine.matchup_and_coach_engine import MatchupAndCoachEngine, normalize_match_context
 from app.models.entities import (
     AutoPatchDiff,
     ChampionSnapshot,
@@ -62,6 +63,8 @@ class MetaShiftAnalyzer:
         target_profile_key: str,
         role: str = "mid",
         game_map: str = "sr",
+        patch_version: Optional[str] = None,
+        opponent_snapshot: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         sim = CombatSimulator.run_simulation(
             champion_key=champion_key,
@@ -73,6 +76,8 @@ class MetaShiftAnalyzer:
             keystone_key=keystone_key,
             role=role,
             game_map=game_map,
+            patch_version=patch_version,
+            opponent_snapshot=opponent_snapshot,
         )
         lvl11 = sim["level_curves"][10]
         lvl18 = sim["level_curves"][17]
@@ -108,8 +113,11 @@ class MetaShiftAnalyzer:
         game_state: str = "even",
         db_runes: Optional[List[Dict[str, Any]]] = None,
         off_meta: bool = False,
+        match_context: Optional[Dict[str, Any]] = None,
+        opponent_snapshot: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Produces a full 6/7-item + full rune page (or 5 ARAM: Mayhem augments) meta shift report."""
+        norm_ctx = normalize_match_context(match_context, opponent_snapshot)
         # 1. Generate 3 full builds + full rune pages / Mayhem augments for the new patch
         new_opt = BuildOptimizerEngine.optimize_builds(
             champion_key=champion_key,
@@ -126,6 +134,8 @@ class MetaShiftAnalyzer:
             db_runes=db_runes,
             off_meta=off_meta,
             patch_version=to_version,
+            match_context=norm_ctx,
+            opponent_snapshot=opponent_snapshot,
         )
         game_context = new_opt["game_context"]
         resolved_role = game_context["role"]
@@ -146,6 +156,8 @@ class MetaShiftAnalyzer:
             top_pool_size=10,
             off_meta=off_meta,
             patch_version=from_version,
+            match_context=norm_ctx,
+            opponent_snapshot=opponent_snapshot,
         )
 
         old_items_by_id = {str(i["item_id"]): i for i in old_items}
@@ -189,6 +201,8 @@ class MetaShiftAnalyzer:
                 target_profile_key=target_profile_key,
                 role=resolved_role,
                 game_map=game_map,
+                patch_version=to_version,
+                opponent_snapshot=opponent_snapshot,
             )
             old_base_ks_obj = dict(old_baseline_var["keystone"])
             old_base_ks_obj["icon_url"] = old_base_ks_obj.get("icon_url") or build_rune_icon_url(old_base_ks)
@@ -228,6 +242,8 @@ class MetaShiftAnalyzer:
                 target_profile_key=target_profile_key,
                 role=resolved_role,
                 game_map=game_map,
+                patch_version=from_version,
+                opponent_snapshot=opponent_snapshot,
             )
 
             m = var["metrics"]
@@ -288,7 +304,7 @@ class MetaShiftAnalyzer:
         for idx, v in enumerate(enriched_variations, start=1):
             v["rank"] = idx
 
-        filtered_for_pivot = filter_candidate_items(new_items, profile, game_map=game_map)
+        filtered_for_pivot = filter_candidate_items(new_items, profile, game_map=game_map, rules=game_context)
         pivot_bundle = GameStatePivotEngine.audit_traps_and_build_pivot_tree(
             champion_key=champion_key,
             base_stats=new_base_stats,
@@ -301,6 +317,28 @@ class MetaShiftAnalyzer:
             primary_variation=enriched_variations[0] if enriched_variations else None,
             active_game_state=game_state,
         )
+
+        coach_blueprint = MatchupAndCoachEngine.build_coach_blueprint(
+            champion_key=champion_key,
+            base_stats=new_base_stats,
+            base_abilities=new_abilities,
+            profile=profile,
+            rules=game_context,
+            primary_variation=enriched_variations[0] if enriched_variations else None,
+            match_ctx=norm_ctx,
+            opponent_snapshot=opponent_snapshot,
+            patch_version=to_version,
+            game_state=game_state,
+        )
+        # Ensure secondary variations also get per-item coach_tip cards
+        for var in enriched_variations[1:]:
+            for it in var.get("items") or []:
+                iid = str(it.get("item_id", ""))
+                if iid in coach_blueprint.get("item_coach_cards", {}):
+                    it["coach_tip"] = coach_blueprint["item_coach_cards"][iid]
+                else:
+                    from app.engine.matchup_and_coach_engine import _build_item_coach_tip
+                    it["coach_tip"] = _build_item_coach_tip(it, profile, norm_ctx, game_state)
 
         return {
             "champion_key": champion_key,
@@ -315,6 +353,8 @@ class MetaShiftAnalyzer:
             "game_map": game_map,
             "game_state": game_state,
             "game_context": game_context,
+            "match_context": norm_ctx,
+            "coach_blueprint": coach_blueprint,
             "aram_modifiers": AramBalanceService.get_champion_aram_modifiers(champion_key),
             "winrate_trap_warnings": pivot_bundle["winrate_trap_warnings"],
             "pivot_tree": pivot_bundle,
@@ -337,6 +377,7 @@ class MetaShiftAnalyzer:
         game_map: str = "sr",
         game_state: str = "even",
         off_meta: bool = False,
+        match_context: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Loads the latest two patch snapshots and runes from PostgreSQL to run MetaShiftAnalyzer."""
         if to_version:
@@ -357,6 +398,24 @@ class MetaShiftAnalyzer:
         )
         if not new_snap:
             raise ValueError(f"Champion '{champion_key}' not found in patch {target_ver}.")
+
+        opponent_snapshot: Optional[Dict[str, Any]] = None
+        opp_key = (match_context or {}).get("opponent_champion_key")
+        if opp_key and str(opp_key).strip() and str(opp_key).strip() != champion_key:
+            opp_snap = (
+                db.query(ChampionSnapshot)
+                .filter_by(patch_version=target_ver, champion_key=str(opp_key).strip())
+                .first()
+            )
+            if opp_snap:
+                opponent_snapshot = {
+                    "champion_key": opp_snap.champion_key,
+                    "name": opp_snap.name,
+                    "tags": opp_snap.tags or [],
+                    "partype": opp_snap.partype,
+                    "base_stats": opp_snap.base_stats or {},
+                    "abilities": opp_snap.abilities or {},
+                }
 
         old_snap = (
             db.query(ChampionSnapshot)
@@ -420,4 +479,6 @@ class MetaShiftAnalyzer:
             game_state=game_state,
             db_runes=db_runes or None,
             off_meta=off_meta,
+            match_context=match_context,
+            opponent_snapshot=opponent_snapshot,
         )

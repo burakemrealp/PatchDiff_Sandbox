@@ -1,5 +1,5 @@
 from copy import deepcopy
-from typing import Dict, Any
+from typing import Any, Dict, Optional
 import numpy as np
 from app.schemas.patch_contracts import ChampionPatchDiff
 
@@ -97,13 +97,23 @@ class DamageCalculator:
         target_resist: np.ndarray,
         percent_pen: np.ndarray,
         flat_pen: np.ndarray,
+        percent_shred: Optional[np.ndarray] = None,
+        flat_shred: Optional[np.ndarray] = None,
     ) -> np.ndarray:
         """
-        Riot Games Penetration Order:
-        1. Percentage penetration is applied first.
-        2. Flat penetration (Lethality / Flat Magic Pen) is subtracted next (floored at 0).
+        Riot Games 4-Step Penetration & Shred Order:
+        1. Flat Armor/MR reduction (shred)
+        2. Percentage Armor/MR reduction (e.g., Black Cleaver / Bloodletter's Curse)
+        3. Percentage Armor/MR penetration (e.g., LDR / Void Staff)
+        4. Flat Armor/MR penetration (Lethality / Flat Magic Pen, floored at 0)
         """
-        after_percent = target_resist * (1.0 - percent_pen)
+        after_flat_shred = target_resist - flat_shred if flat_shred is not None else target_resist
+        after_pct_shred = (
+            after_flat_shred * (1.0 - percent_shred)
+            if percent_shred is not None
+            else after_flat_shred
+        )
+        after_percent = after_pct_shred * (1.0 - percent_pen)
         effective = np.maximum(0.0, after_percent - flat_pen)
         return effective
 
@@ -114,25 +124,28 @@ class DamageCalculator:
         damage_type: str,
         attacker_vectors: Dict[str, np.ndarray],
         target_profile_key: str = "squishy",
+        target_override: Optional[Dict[str, np.ndarray]] = None,
     ) -> np.ndarray:
         """Reduces a raw damage vector (Levels 1..N) by the target's effective armor or MR."""
         if damage_type == "true":
             return np.round(raw_damage, 2)
 
         n_levels = len(raw_damage)
-        target = get_target_profile_vectors(target_profile_key, n_levels)
+        target = target_override or get_target_profile_vectors(target_profile_key, n_levels)
 
         if damage_type == "physical":
             eff_resist = cls.calculate_effective_resistance(
                 target_resist=target["armor"],
                 percent_pen=attacker_vectors["armor_pen_percent"],
                 flat_pen=attacker_vectors["lethality"],
+                percent_shred=attacker_vectors.get("armor_shred_percent"),
             )
         else:  # magic
             eff_resist = cls.calculate_effective_resistance(
                 target_resist=target["mr"],
                 percent_pen=attacker_vectors["magic_pen_percent"],
                 flat_pen=attacker_vectors["magic_pen_flat"],
+                percent_shred=attacker_vectors.get("magic_shred_percent"),
             )
 
         multiplier = 100.0 / (100.0 + eff_resist)
@@ -156,6 +169,7 @@ class DamageCalculator:
         cls,
         attacker_vectors: Dict[str, np.ndarray],
         target_profile_key: str = "squishy",
+        target_override: Optional[Dict[str, np.ndarray]] = None,
     ) -> np.ndarray:
         """
         Computes expected post-mitigation Auto Attack (AA) damage including critical strike
@@ -166,7 +180,9 @@ class DamageCalculator:
             "expected_aa_crit_multiplier", np.ones(n_levels, dtype=np.float64)
         )
         raw_aa = attacker_vectors["total_ad"] * crit_mult
-        return cls.mitigate_damage(raw_aa, "physical", attacker_vectors, target_profile_key)
+        return cls.mitigate_damage(
+            raw_aa, "physical", attacker_vectors, target_profile_key, target_override=target_override
+        )
 
     @classmethod
     def compute_ability_damage_curve(
@@ -175,6 +191,7 @@ class DamageCalculator:
         ability_data: Dict[str, Any],
         attacker_vectors: Dict[str, np.ndarray],
         target_profile_key: str = "squishy",
+        target_override: Optional[Dict[str, np.ndarray]] = None,
     ) -> Dict[str, np.ndarray]:
         """
         Computes level 1..N vectors for a single ability (Q, W, E, or R):
@@ -195,7 +212,7 @@ class DamageCalculator:
         cd_list = ability_data.get("cooldown", [10.0] * 5)
         scaling_dict = ability_data.get("scaling", {})
         damage_type = ability_data.get("damage_type", "magic")
-        target = get_target_profile_vectors(target_profile_key, n_levels)
+        target = target_override or get_target_profile_vectors(target_profile_key, n_levels)
 
         # Build base damage and cooldown arrays across levels 1..N
         raw_base = np.zeros(n_levels, dtype=np.float64)
@@ -240,6 +257,7 @@ class DamageCalculator:
             damage_type=damage_type,
             attacker_vectors=attacker_vectors,
             target_profile_key=target_profile_key,
+            target_override=target_override,
         )
 
         ability_haste = attacker_vectors.get("ability_haste", np.zeros(n_levels, dtype=np.float64))

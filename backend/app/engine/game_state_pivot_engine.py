@@ -185,6 +185,8 @@ def compute_game_state_score_adjustment(
         snowball_count = 0
         pure_tank_detours = 0
         defensive_detours = 0
+        bounty_anchors = 0
+        bounty_anchor_ids = {"3157", "6333", "3156", "3026", "3053", "3102", "6673", "2504"}
         for item in real_items:
             iid = str(item.get("item_id", ""))
             stats = item.get("stats") or {}
@@ -200,6 +202,10 @@ def compute_game_state_score_adjustment(
             if not profile.get("is_tank"):
                 if float(stats.get("ap", 0.0)) == 0.0 and float(stats.get("ad", 0.0)) == 0.0:
                     pure_tank_detours += 1
+                elif iid in bounty_anchor_ids and bounty_anchors == 0:
+                    # First defensive anchor protects Shutdown Bounties when ahead
+                    bounty_anchors += 1
+                    adj += 140.0
                 elif (
                     float(stats.get("armor", 0.0)) >= 35.0
                     or float(stats.get("mr", 0.0)) >= 35.0

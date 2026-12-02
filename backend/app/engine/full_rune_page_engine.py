@@ -87,6 +87,7 @@ def _build_item_context(
     items: List[Dict[str, Any]],
     profile: Dict[str, Any],
     game_rules: Dict[str, Any],
+    match_context: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     total_mana = sum(float((i.get("stats") or {}).get("mana", 0.0)) for i in items)
     total_ah = sum(float((i.get("stats") or {}).get("ability_haste", 0.0)) for i in items)
@@ -116,6 +117,7 @@ def _build_item_context(
         (total_mana < 400.0 and (is_mana_caster or is_aram))
         or (is_aram and total_mana < 800.0)
     )
+    mc = match_context or {}
 
     return {
         "total_mana": total_mana,
@@ -131,6 +133,10 @@ def _build_item_context(
         "is_swiftplay": game_rules.get("game_map") == "swiftplay",
         "role": game_rules.get("role", "mid"),
         "legendary_slots": int(game_rules.get("legendary_slots", 5)),
+        "enemy_threats": set(mc.get("enemy_threats") or []),
+        "opponent_traits": mc.get("opponent_traits") or {},
+        "macro_strategy": str(mc.get("macro_strategy") or "standard"),
+        "team_frontline": str(mc.get("team_frontline") or "standard"),
     }
 
 
@@ -229,7 +235,8 @@ def _score_minor_rune(
 
     # --- RESOLVE ---
     if rune_key == "Demolish":
-        return (86.0 if ctx["role"] == "top" else 55.0), None
+        sc = 92.0 if (ctx.get("macro_strategy") == "splitpush" or ctx["role"] == "top") else 55.0
+        return sc, ("Accelerates turret plates and side-lane splitpush pressure." if sc >= 90 else None)
     if rune_key == "FontOfLife":
         return (84.0 if (ctx["role"] == "support" or ctx["is_aram"]) else 52.0), None
     if rune_key == "ShieldBash":
@@ -238,15 +245,34 @@ def _score_minor_rune(
         sc = 90.0 if (ctx["total_resists"] >= 60 or profile.get("is_tank")) else 62.0
         return sc, ("Amplifies item Armor and Magic Resist by a percentage to maximize durability." if sc >= 85 else None)
     if rune_key == "BonePlating":
-        return (82.0 if target_profile == "squishy" and not ctx["is_aram"] else 62.0), None
+        threats = ctx.get("enemy_threats") or set()
+        opp_traits = ctx.get("opponent_traits") or {}
+        facing_poke = ("poke_siege" in threats) or bool(opp_traits.get("is_ranged_poke"))
+        facing_allin = ("burst_assassin" in threats) or bool(opp_traits.get("is_allin_burst"))
+        if facing_poke:
+            return 56.0, None
+        if facing_allin or (target_profile == "squishy" and not ctx["is_aram"]):
+            return 92.0, ("Absorbs burst combo damage in short all-in lane trades." if facing_allin else None)
+        return 62.0, None
     if rune_key == "SecondWind":
-        return (85.0 if ctx["is_aram"] else 68.0), None
+        threats = ctx.get("enemy_threats") or set()
+        opp_traits = ctx.get("opponent_traits") or {}
+        facing_poke = ("poke_siege" in threats) or bool(opp_traits.get("is_ranged_poke"))
+        if facing_poke or ctx["is_aram"]:
+            return 95.0, ("Pairs with Doran's Shield to neutralize ranged poke and lane harass." if facing_poke else None)
+        return 66.0, None
     if rune_key == "Overgrowth":
-        sc = 90.0 if (ctx["total_hp"] >= 400 or profile.get("is_tank") or playstyle == "balanced") else 72.0
+        threats = ctx.get("enemy_threats") or set()
+        sc = 94.0 if ("true_damage" in threats or ctx["total_hp"] >= 400 or profile.get("is_tank") or playstyle == "balanced") else 72.0
         return sc, ("Scales maximum health higher alongside HP-heavy items." if sc >= 85 else None)
     if rune_key == "Revitalize":
-        return (82.0 if ctx["role"] == "support" else 58.0), None
+        return (84.0 if (ctx["role"] == "support" or ctx.get("team_frontline") == "strong_enchanter") else 58.0), None
     if rune_key == "Unflinching":
+        threats = ctx.get("enemy_threats") or set()
+        if "hard_stun_cc" in threats:
+            return 88.0, None
+        if "knockup_cc" in threats:
+            return 35.0, None
         return 66.0, None
 
     # --- INSPIRATION ---
@@ -275,6 +301,34 @@ def _score_minor_rune(
         return (78.0 if is_melee_bruiser else 54.0), None
 
     return 50.0, None
+
+
+def _score_minor_rune_with_fallback(
+    rune_obj: Dict[str, Any],
+    ctx: Dict[str, Any],
+    profile: Dict[str, Any],
+    playstyle: str,
+    target_profile: str,
+) -> Tuple[float, Optional[str]]:
+    """Scores known minor runes and dynamically scores newly introduced future-season runes via text/effects."""
+    sc, note = _score_minor_rune(rune_obj["key"], ctx, profile, playstyle, target_profile)
+    if sc != 50.0 or note is not None:
+        return sc, note
+    desc = f"{rune_obj.get('short_desc') or ''} {rune_obj.get('long_desc') or ''}".lower()
+    if not desc.strip():
+        return sc, note
+    dyn = 55.0
+    if ctx["needs_mana"] and "mana" in desc:
+        dyn += 30.0
+    if ("haste" in desc or "cooldown" in desc) and ctx["total_ah"] < 45:
+        dyn += 18.0
+    if ("heal" in desc or "shield" in desc) and (playstyle == "balanced" or ctx["role"] == "support"):
+        dyn += 18.0
+    if "gold" in desc and ctx["total_gold"] >= 16000:
+        dyn += 15.0
+    if ("damage" in desc or "adaptive" in desc) and playstyle == "burst":
+        dyn += 16.0
+    return min(92.0, dyn), None
 
 
 class FullRunePageEngine:
@@ -365,6 +419,7 @@ class FullRunePageEngine:
         role: str = "mid",
         game_map: str = "sr",
         db_runes: Optional[List[Dict[str, Any]]] = None,
+        match_context: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         Builds a full rune page for a given keystone and item build:
@@ -382,7 +437,7 @@ class FullRunePageEngine:
         primary_tree_name = ks_entry["tree_name"]
 
         game_rules = resolve_effective_rules(role=role, game_map=game_map)
-        ctx = _build_item_context(items, profile, game_rules)
+        ctx = _build_item_context(items, profile, game_rules, match_context=match_context)
 
         # Group runes by tree key and slot index
         by_tree_slot: Dict[str, Dict[int, List[Dict[str, Any]]]] = {}
@@ -401,7 +456,7 @@ class FullRunePageEngine:
                 continue
             scored = []
             for cand in candidates:
-                sc, note = _score_minor_rune(cand["key"], ctx, profile, playstyle, target_profile)
+                sc, note = _score_minor_rune_with_fallback(cand, ctx, profile, playstyle, target_profile)
                 scored.append((sc, cand, note))
             scored.sort(key=lambda x: x[0], reverse=True)
             _, best_r, best_note = scored[0]
@@ -432,7 +487,7 @@ class FullRunePageEngine:
                 continue
             slot_scored = []
             for cand in cands:
-                sc, note = _score_minor_rune(cand["key"], ctx, profile, playstyle, target_profile)
+                sc, note = _score_minor_rune_with_fallback(cand, ctx, profile, playstyle, target_profile)
                 slot_scored.append((sc, cand, note))
             slot_scored.sort(key=lambda x: x[0], reverse=True)
             b_sc, b_r, b_note = slot_scored[0]

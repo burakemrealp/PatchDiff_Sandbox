@@ -171,7 +171,13 @@ def simulate_combat(request: SimulateRequest, db: Session = Depends(get_db)):
         items_db = db.query(Item).filter(Item.item_id.in_(request.item_ids)).all()
         build_items = [{"item_id": i.item_id, "name": i.name, "stats": i.stats} for i in items_db]
 
-    # 4. Run NumPy combat simulation engine
+    # 4. Resolve active patch version for Season-adaptive simulation physics
+    active_sim_ver = request.from_version
+    if not active_sim_ver:
+        latest_pv = db.query(PatchVersion).filter_by(is_latest=True).first()
+        active_sim_ver = latest_pv.version if latest_pv else None
+
+    # 5. Run NumPy combat simulation engine
     sim_result = CombatSimulator.run_simulation(
         champion_key=champ_key,
         base_stats=champ_base_stats,
@@ -182,6 +188,7 @@ def simulate_combat(request: SimulateRequest, db: Session = Depends(get_db)):
         keystone_key=request.keystone_key,
         role=request.role,
         game_map=request.game_map,
+        patch_version=active_sim_ver,
     )
     sim_result["target_label"] = localize_target_label(request.target_profile, request.lang)
     sim_result["game_context"] = localize_game_context(sim_result.get("game_context"), request.lang)
@@ -460,9 +467,18 @@ def recommend_builds(request: RecommendBuildsRequest, db: Session = Depends(get_
         resolved_ver = latest.version if latest else "latest"
 
     riot_locale, _, _ = normalize_locale(request.lang)
+    ctx_payload = {
+        "opponent_champion_key": request.opponent_champion_key,
+        "team_damage_profile": request.team_damage_profile,
+        "team_frontline": request.team_frontline,
+        "macro_strategy": request.macro_strategy,
+        "enemy_threats": sorted(set(request.enemy_threats or [])),
+        "summoner_spell": request.summoner_spell,
+    }
+    ctx_hash = hashlib.sha256(json.dumps(ctx_payload, sort_keys=True).encode("utf-8")).hexdigest()[:12]
     cache_key = (
-        f"patchdiff:rec:v11:{resolved_ver}:{request.champion_key}:"
-        f"{request.target_profile}:{request.role or 'auto'}:{request.game_map}:{request.game_state}:{int(request.off_meta)}:{int(request.use_ai)}:{riot_locale}"
+        f"patchdiff:rec:v12:{resolved_ver}:{request.champion_key}:"
+        f"{request.target_profile}:{request.role or 'auto'}:{request.game_map}:{request.game_state}:{int(request.off_meta)}:{int(request.use_ai)}:{ctx_hash}:{riot_locale}"
     )
 
     try:
@@ -489,6 +505,7 @@ def recommend_builds(request: RecommendBuildsRequest, db: Session = Depends(get_
             game_map=request.game_map,
             game_state=request.game_state,
             off_meta=request.off_meta,
+            match_context=ctx_payload,
         )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

@@ -1,6 +1,7 @@
 from typing import Any, Dict, List, Literal, Optional
 
 from app.engine.champion_archetypes import CHAMPION_SUBCLASS_MAP
+from app.engine.season_rules import SeasonRulesEngine
 
 RoleKey = Literal["top", "jungle", "mid", "adc", "support"]
 MapKey = Literal["sr", "aram", "aram_mayhem", "swiftplay"]
@@ -126,15 +127,28 @@ def infer_default_role(
     return "mid"
 
 
-def resolve_effective_rules(role: str = "mid", game_map: str = "sr") -> Dict[str, Any]:
+def resolve_effective_rules(
+    role: str = "mid",
+    game_map: str = "sr",
+    patch_version: Optional[str] = None,
+    items: Optional[List[Dict[str, Any]]] = None,
+    base_stats: Optional[Dict[str, Any]] = None,
+    db_runes: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """
-    Resolves active Season 16 game rules for the selected Role and Map/Mode combination.
-    Example: Summoner's Rift Role Quests are disabled in ARAM & ARAM: Mayhem.
+    Resolves active Season game rules for the selected Role, Map/Mode, and synchronized Patch Version.
+    Automatically adapts Role Quests, Tier-3 Boots, Crit Damage, and Attack Speed caps across seasons.
     """
     r_cfg = ROLE_CONFIGS.get(role.lower(), ROLE_CONFIGS["mid"])
     m_cfg = MAP_CONFIGS.get(game_map.lower(), MAP_CONFIGS["sr"])
+    season_physics = SeasonRulesEngine.resolve_season_physics(
+        patch_version=patch_version,
+        items=items,
+        base_stats=base_stats,
+        db_runes=db_runes,
+    )
 
-    quests_on = bool(m_cfg["role_quests_enabled"])
+    quests_on = bool(m_cfg["role_quests_enabled"]) and bool(season_physics["role_quests_available"])
     runes_on = bool(m_cfg.get("runes_enabled", True))
     is_mayhem = m_cfg["key"] == "aram_mayhem"
 
@@ -144,9 +158,19 @@ def resolve_effective_rules(role: str = "mid", game_map: str = "sr") -> Dict[str
     elif is_mayhem:
         role_label = "Single Lane (ARAM: Mayhem)"
         quest_reward = "ARAM: Mayhem replaces standard runes with 5 Augments (Lv 1, 3, 7, 11, 15 on death); Exhaust disabled."
-    else:
+    elif not bool(m_cfg["role_quests_enabled"]):
         role_label = "Single Lane (ARAM)"
         quest_reward = "ARAM is a single-lane map — Role Quests disabled (6 Items, Max Level 18). Mana & Sustain prioritized."
+    else:
+        role_label = r_cfg["label"]
+        quest_reward = (
+            f"Season {season_physics['display_season']} rules active — "
+            "Summoner's Rift Role Quests are inactive in this patch era (6 Items, Max Level 18)."
+        )
+
+    tier3_boots_on = bool(season_physics["tier3_boots_available"]) and (
+        bool(r_cfg["tier3_boots"]) if quests_on else (season_physics["season_number"] == 15 and m_cfg["key"] != "aram" and m_cfg["key"] != "aram_mayhem")
+    )
 
     return {
         "role": r_cfg["key"],
@@ -160,9 +184,10 @@ def resolve_effective_rules(role: str = "mid", game_map: str = "sr") -> Dict[str
         "legendary_slots": r_cfg["legendary_slots"] if quests_on else 5,
         "separate_boot_slot": r_cfg["separate_boot_slot"] if quests_on else False,
         "total_item_slots": r_cfg["total_item_slots"] if quests_on else 6,
-        "tier3_boots": r_cfg["tier3_boots"] if quests_on else False,
+        "tier3_boots": tier3_boots_on,
         "start_level": m_cfg["start_level"],
         "mana_priority_weight": m_cfg["mana_priority_weight"],
         "sustain_priority_weight": m_cfg["sustain_priority_weight"],
         "early_spike_weight": m_cfg["early_spike_weight"],
+        "season_physics": season_physics,
     }

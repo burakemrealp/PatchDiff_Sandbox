@@ -12,12 +12,15 @@ import type {
   ItemSummary,
   LatestPatchInfo,
   LatestPatchResponse,
+  MacroStrategyKey,
   MapKey,
   PatchDiffsResponse,
   RecommendBuildsResponse,
   RecommendedVariation,
   RoleKey,
   SimulateResponse,
+  TeamDamageProfileKey,
+  TeamFrontlineKey,
 } from './types/api';
 import { AIBuildLab } from './components/AIBuildLab';
 import { BrandCrest } from './components/BrandCrest';
@@ -78,6 +81,11 @@ export default function App() {
   const [selectedMap, setSelectedMap] = useState<MapKey>('sr');
   const [gameState, setGameState] = useState<GameStateKey>('even');
   const [offMeta, setOffMeta] = useState(false);
+  const [opponentChampKey, setOpponentChampKey] = useState<string | null>(null);
+  const [teamDamageProfile, setTeamDamageProfile] = useState<TeamDamageProfileKey>('balanced');
+  const [teamFrontline, setTeamFrontline] = useState<TeamFrontlineKey>('standard');
+  const [macroStrategy, setMacroStrategy] = useState<MacroStrategyKey>('standard');
+  const [enemyThreats, setEnemyThreats] = useState<string[]>([]);
   const [isGeneratingBuilds, setIsGeneratingBuilds] = useState(false);
 
   const [syncNoticeState, setSyncNoticeState] = useState<{ locale: string; text: string } | null>(
@@ -173,7 +181,8 @@ export default function App() {
   useEffect(() => {
     if (sourceMode !== 'ai-lab' || !labChampKey) return;
     const toVer = latestPatch?.version ?? '';
-    const recKey = `${locale}:${toVer}:${labChampKey}:${selectedRole || 'auto'}:${selectedMap}:${targetProfile}:${gameState}:${offMeta}`;
+    const threatsSig = [...enemyThreats].sort().join(',');
+    const recKey = `${locale}:${toVer}:${labChampKey}:${selectedRole || 'auto'}:${selectedMap}:${targetProfile}:${gameState}:${offMeta}:${opponentChampKey || 'none'}:${teamDamageProfile}:${teamFrontline}:${macroStrategy}:${threatsSig}`;
     if (lastRecRequestKeyRef.current === recKey) return;
 
     lastRecRequestKeyRef.current = recKey;
@@ -189,6 +198,11 @@ export default function App() {
         game_map: selectedMap,
         game_state: gameState,
         off_meta: offMeta,
+        opponent_champion_key: opponentChampKey,
+        team_damage_profile: teamDamageProfile,
+        team_frontline: teamFrontline,
+        macro_strategy: macroStrategy,
+        enemy_threats: enemyThreats,
         to_version: latestPatch?.version ?? null,
         use_ai: true,
         lang: locale,
@@ -219,6 +233,11 @@ export default function App() {
     targetProfile,
     gameState,
     offMeta,
+    opponentChampKey,
+    teamDamageProfile,
+    teamFrontline,
+    macroStrategy,
+    enemyThreats,
     locale,
     latestPatch?.version,
     t.aiBuildError,
@@ -474,6 +493,20 @@ export default function App() {
             onSelectAndGenerateState={(st) => setGameState(st)}
             offMeta={offMeta}
             onToggleOffMeta={() => setOffMeta((prev) => !prev)}
+            opponentChampKey={opponentChampKey}
+            onChangeOpponent={(oppKey) => setOpponentChampKey(oppKey)}
+            teamDamageProfile={teamDamageProfile}
+            onChangeTeamDamage={(tdp) => setTeamDamageProfile(tdp)}
+            teamFrontline={teamFrontline}
+            onChangeTeamFrontline={(tfl) => setTeamFrontline(tfl)}
+            macroStrategy={macroStrategy}
+            onChangeMacroStrategy={(macro) => setMacroStrategy(macro)}
+            enemyThreats={enemyThreats}
+            onToggleEnemyThreat={(threat) =>
+              setEnemyThreats((prev) =>
+                prev.includes(threat) ? prev.filter((item) => item !== threat) : [...prev, threat]
+              )
+            }
             isGenerating={isGeneratingBuilds}
             response={recommendResponse}
             simResponse={simResponse}

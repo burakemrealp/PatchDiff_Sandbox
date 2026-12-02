@@ -1,10 +1,11 @@
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
 import numpy as np
-from app.schemas.patch_contracts import ChampionPatchDiff
-from app.engine.stat_aggregator import StatAggregator
+
 from app.engine.damage_calculator import DamageCalculator, get_target_profile_vectors
 from app.engine.game_rules import resolve_effective_rules
 from app.engine.passive_and_rune_engine import PassiveAndRuneEngine
+from app.engine.stat_aggregator import StatAggregator
+from app.schemas.patch_contracts import ChampionPatchDiff
 from app.services.aram_balance_service import AramBalanceService
 
 
@@ -12,7 +13,7 @@ class CombatSimulator:
     """
     Compares pre-patch (N-1) and post-patch (N) parameters to compute
     full-combo Burst, sustained DPS, Time to Kill (TTK), and Effective HP (EHP)
-    across champion levels 1-18 (or 1-20 for Top Lane).
+    across champion levels 1-18 (or 1-20 for Top Lane), using active Season physics.
     """
 
     @classmethod
@@ -28,12 +29,48 @@ class CombatSimulator:
         role: str = "mid",
         game_map: str = "sr",
         aram_modifiers_override: Optional[Dict[str, Any]] = None,
+        patch_version: Optional[str] = None,
+        opponent_snapshot: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         items = items or []
-        rules = dict(resolve_effective_rules(role=role, game_map=game_map))
+        rules = dict(
+            resolve_effective_rules(
+                role=role,
+                game_map=game_map,
+                patch_version=patch_version,
+                items=items,
+                base_stats=base_stats,
+            )
+        )
+        season_physics = rules.get("season_physics") or {}
+        as_cap = float(season_physics.get("attack_speed_cap", 2.5))
         n_levels = int(rules["max_level"])
-        target = get_target_profile_vectors(target_profile_key, n_levels)
+
+        target_override: Optional[Dict[str, Any]] = None
+        if opponent_snapshot and opponent_snapshot.get("base_stats"):
+            opp_vecs = StatAggregator.compute_level_vectors(
+                opponent_snapshot["base_stats"],
+                items=[],
+                max_level=n_levels,
+                patch_version=patch_version,
+                season_physics=season_physics,
+            )
+            target_override = {
+                "label": str(opponent_snapshot.get("name") or opponent_snapshot.get("champion_key") or "Opponent"),
+                "hp": opp_vecs["total_hp"],
+                "armor": opp_vecs["armor"],
+                "mr": opp_vecs["mr"],
+            }
+            target = target_override
+        else:
+            target = get_target_profile_vectors(target_profile_key, n_levels)
+
         target_hp_vec = target["hp"]
+        is_melee: Optional[bool] = (
+            float(base_stats["attack_range"]) <= 300.0
+            if "attack_range" in base_stats
+            else None
+        )
 
         aram_mods: Optional[Dict[str, Any]] = None
         if rules["game_map"] in ("aram", "aram_mayhem"):
@@ -43,13 +80,29 @@ class CombatSimulator:
             rules["aram_modifiers"] = None
 
         # 1. Compute pre-patch and post-patch stat vectors (Levels 1..18, or 1..20 for Top)
-        old_stat_vecs = StatAggregator.compute_level_vectors(base_stats, items, max_level=n_levels)
+        old_stat_vecs = StatAggregator.compute_level_vectors(
+            base_stats,
+            items,
+            max_level=n_levels,
+            patch_version=patch_version,
+            season_physics=season_physics,
+        )
         new_base_stats = StatAggregator.apply_patch_to_base_stats(base_stats, patch_diff)
-        new_stat_vecs = StatAggregator.compute_level_vectors(new_base_stats, items, max_level=n_levels)
+        new_stat_vecs = StatAggregator.compute_level_vectors(
+            new_base_stats,
+            items,
+            max_level=n_levels,
+            patch_version=patch_version,
+            season_physics=season_physics,
+        )
 
         # Apply in-combat stat-granting keystones (e.g., Conqueror, Lethal Tempo)
-        old_stat_vecs = PassiveAndRuneEngine.apply_precombat_rune_stats(old_stat_vecs, keystone_key)
-        new_stat_vecs = PassiveAndRuneEngine.apply_precombat_rune_stats(new_stat_vecs, keystone_key)
+        old_stat_vecs = PassiveAndRuneEngine.apply_precombat_rune_stats(
+            old_stat_vecs, keystone_key, is_melee=is_melee, as_cap=as_cap
+        )
+        new_stat_vecs = PassiveAndRuneEngine.apply_precombat_rune_stats(
+            new_stat_vecs, keystone_key, is_melee=is_melee, as_cap=as_cap
+        )
 
         # Apply ARAM-specific champion Ability Haste & Attack Speed modifiers
         if aram_mods:
@@ -59,15 +112,19 @@ class CombatSimulator:
                 if abs(aram_ah) > 1e-4:
                     sv["ability_haste"] = np.round(sv["ability_haste"] + aram_ah, 2)
                 if abs(aram_as_mult - 1.0) > 1e-4:
-                    sv["attack_speed"] = np.round(np.minimum(2.5, sv["attack_speed"] * aram_as_mult), 3)
+                    sv["attack_speed"] = np.round(np.minimum(as_cap, sv["attack_speed"] * aram_as_mult), 3)
 
         # 2. Build pre-patch and post-patch ability dictionaries
         old_abilities = base_abilities
         new_abilities = DamageCalculator.apply_patch_to_abilities(base_abilities, patch_diff)
 
         # 3. Compute expected post-mitigation Auto Attack (AA) damage vectors (including crit)
-        old_aa_net = DamageCalculator.compute_expected_aa_damage(old_stat_vecs, target_profile_key)
-        new_aa_net = DamageCalculator.compute_expected_aa_damage(new_stat_vecs, target_profile_key)
+        old_aa_net = DamageCalculator.compute_expected_aa_damage(
+            old_stat_vecs, target_profile_key, target_override=target_override
+        )
+        new_aa_net = DamageCalculator.compute_expected_aa_damage(
+            new_stat_vecs, target_profile_key, target_override=target_override
+        )
 
         # 4. Compute damage and cooldown curves for Q, W, E, R abilities
         old_burst = old_aa_net * 2.0  # Include 2 woven auto-attacks in a full spell combo
@@ -84,10 +141,10 @@ class CombatSimulator:
                 continue
 
             old_curve = DamageCalculator.compute_ability_damage_curve(
-                slot, old_abilities[slot], old_stat_vecs, target_profile_key
+                slot, old_abilities[slot], old_stat_vecs, target_profile_key, target_override=target_override
             )
             new_curve = DamageCalculator.compute_ability_damage_curve(
-                slot, new_abilities[slot], new_stat_vecs, target_profile_key
+                slot, new_abilities[slot], new_stat_vecs, target_profile_key, target_override=target_override
             )
 
             # Add ability net damage to full-combo burst
@@ -139,6 +196,8 @@ class CombatSimulator:
             items=items,
             target_profile_key=target_profile_key,
             keystone_key=keystone_key,
+            is_melee=is_melee,
+            target_override=target_override,
         )
         new_p_burst, new_p_dps, new_ehp_bonus, active_effects = PassiveAndRuneEngine.evaluate_effects(
             stat_vecs=new_stat_vecs,
@@ -148,6 +207,8 @@ class CombatSimulator:
             items=items,
             target_profile_key=target_profile_key,
             keystone_key=keystone_key,
+            is_melee=is_melee,
+            target_override=target_override,
         )
         old_burst += old_p_burst
         new_burst += new_p_burst

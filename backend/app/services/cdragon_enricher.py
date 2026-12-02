@@ -377,6 +377,17 @@ class CDragonEnricherService:
         if raw_spells:
             abilities["_raw_spells"] = raw_spells
 
+        # Extract season-adaptive champion physics (attackSpeedRatio, critDamageMultiplier)
+        champ_physics: Dict[str, float] = {}
+        raw_as_ratio = root.get("attackSpeedRatio")
+        if isinstance(raw_as_ratio, (int, float)) and not isinstance(raw_as_ratio, bool) and float(raw_as_ratio) > 0:
+            champ_physics["attack_speed_ratio"] = round(float(raw_as_ratio), 4)
+        raw_crit_mult = root.get("critDamageMultiplier") or root.get("baseCritDamage")
+        if isinstance(raw_crit_mult, (int, float)) and not isinstance(raw_crit_mult, bool) and float(raw_crit_mult) > 1.0:
+            champ_physics["crit_damage_multiplier"] = round(float(raw_crit_mult), 4)
+        if champ_physics:
+            abilities["_champion_physics"] = champ_physics
+
         return abilities
 
     @classmethod
@@ -478,6 +489,12 @@ class CDragonEnricherService:
                     if abilities:
                         snap.abilities = abilities
                         snap.abilities_source = source
+                        c_phys = abilities.get("_champion_physics")
+                        if isinstance(c_phys, dict) and c_phys:
+                            updated_bs = dict(snap.base_stats or {})
+                            for pk, pv_val in c_phys.items():
+                                updated_bs[pk] = pv_val
+                            snap.base_stats = updated_bs
                     if source == "cdragon":
                         cdragon_ok += 1
                     else:
@@ -487,6 +504,8 @@ class CDragonEnricherService:
                         legacy = db.query(Champion).filter(Champion.key == champ_key).first()
                         if legacy:
                             legacy.abilities = abilities
+                            if snap.base_stats:
+                                legacy.base_stats = snap.base_stats
 
         db.commit()
         return {"total": len(snapshots), "cdragon": cdragon_ok, "fallback": fallback_cnt}

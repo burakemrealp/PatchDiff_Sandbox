@@ -141,6 +141,97 @@ export interface SimulateResponse {
 export type RoleKey = 'top' | 'jungle' | 'mid' | 'adc' | 'support';
 export type MapKey = 'sr' | 'aram' | 'aram_mayhem' | 'swiftplay';
 export type GameStateKey = 'behind' | 'even' | 'ahead';
+export type TeamDamageProfileKey = 'balanced' | 'full_ad' | 'full_ap';
+export type TeamFrontlineKey = 'standard' | 'none' | 'strong_enchanter';
+export type MacroStrategyKey = 'standard' | 'splitpush' | 'teamfight';
+export type SummonerSpellKey =
+  | 'auto'
+  | 'flash_ignite'
+  | 'flash_tp'
+  | 'flash_ghost'
+  | 'flash_cleanse'
+  | 'flash_barrier'
+  | 'flash_exhaust';
+
+export interface SeasonPhysicsInfo {
+  season_number: number;
+  display_season: number;
+  patch_version?: string | null;
+  base_crit_damage_multiplier: number;
+  attack_speed_cap: number;
+  lethality_flat_ratio: number;
+  ms_soft_cap_1: number;
+  ms_soft_cap_2: number;
+  tenacity_floor_sec: number;
+  role_quests_available: boolean;
+  tier3_boots_available: boolean;
+  auto_adapted: boolean;
+}
+
+export interface ItemCoachTip {
+  when_to_buy: string;
+  how_to_use: string;
+  mistake_to_avoid: string;
+}
+
+export interface TacticalPhaseItem {
+  item_id: string;
+  name: string;
+  gold_total: number;
+  icon_url?: string | null;
+  is_boot?: boolean;
+  reason_key?: string;
+}
+
+export interface TacticalPhaseNode {
+  phase_key: 'lane_start' | 'first_recall' | 'two_item_core' | 'late_breakpoints';
+  time_window: string;
+  title: string;
+  items: TacticalPhaseItem[];
+  sit_on_component?: TacticalPhaseItem | null;
+  highlight_rune?: RunePageEntry | null;
+  breakpoint_stat?: string;
+  breakpoint_value?: number;
+  tactical_rule: string;
+}
+
+export interface MatchupSurvivalSummary {
+  opponent_key: string;
+  opponent_name: string;
+  opponent_damage_type: string;
+  opponent_is_ranged_poke: boolean;
+  opponent_is_allin_burst: boolean;
+  enemy_lvl6_combo: number;
+  my_lvl6_hp: number;
+  enemy_lvl11_combo: number;
+  my_lvl11_hp: number;
+  survival_margin_lvl6: number;
+  survival_verdict: 'SAFE' | 'CAUTION' | 'LETHAL_RISK';
+  survival_verdict_label?: string;
+  lane_rule: string;
+}
+
+export interface CoachBlueprint {
+  active_parameters_count: number;
+  auto_parameters: string[];
+  match_context: {
+    opponent_champion_key?: string | null;
+    opponent_name?: string | null;
+    team_damage_profile: TeamDamageProfileKey;
+    team_frontline: TeamFrontlineKey;
+    macro_strategy: MacroStrategyKey;
+    enemy_threats: string[];
+    summoner_spell: SummonerSpellKey;
+  };
+  matchup_analysis?: MatchupSurvivalSummary | null;
+  penetration_breakpoint?: {
+    stat: string;
+    threshold: number;
+    note: string;
+  };
+  phases: TacticalPhaseNode[];
+  item_coach_cards?: Record<string, ItemCoachTip>;
+}
 
 export interface LaneStarterPlan {
   starter_item_id: string;
@@ -195,6 +286,7 @@ export interface GameContext {
   total_item_slots: number;
   tier3_boots: boolean;
   aram_modifiers?: AramModifiers | null;
+  season_physics?: SeasonPhysicsInfo | null;
 }
 
 export interface LatestPatchInfo {
@@ -335,6 +427,7 @@ export interface RecommendedVariation {
     buy_order?: number;
     is_boot?: boolean;
     slot_type?: 'legendary' | 'standard_boot' | 'tier3_boot' | 'role_quest_boot';
+    coach_tip?: ItemCoachTip | null;
   }[];
   keystone: {
     key: string;
@@ -434,6 +527,7 @@ export interface PivotStateNode {
     buy_order?: number;
     is_boot?: boolean;
     slot_type?: 'legendary' | 'standard_boot' | 'tier3_boot' | 'role_quest_boot';
+    coach_tip?: ItemCoachTip | null;
   }[];
   keystone_key: string;
   total_gold: number;
@@ -466,6 +560,7 @@ export interface RecommendBuildsReport {
   target_profile: 'squishy' | 'bruiser' | 'tank';
   game_state?: GameStateKey;
   game_context?: GameContext;
+  coach_blueprint?: CoachBlueprint | null;
   lane_plan?: LaneStarterPlan | null;
   aram_modifiers?: AramModifiers | null;
   profile?: {

@@ -553,6 +553,7 @@ def localize_recommend_report(
                 lp["starter_name"] = starter_tr_names[sid]
 
         _localize_pivot_and_traps(out, bkey="tr", items_map={})
+        _localize_coach_blueprint(out, bkey="tr", items_map={}, champs_map={}, runes_map={})
         return out
 
     ver = version or out.get("to_version")
@@ -651,6 +652,7 @@ def localize_recommend_report(
             lp["starter_name"] = items_map[sid]
 
     _localize_pivot_and_traps(out, bkey=bkey, items_map=items_map)
+    _localize_coach_blueprint(out, bkey=bkey, items_map=items_map, champs_map=champs_map, runes_map=runes_map)
     return out
 
 
@@ -1605,3 +1607,410 @@ def _localize_pivot_and_traps(
                     iid = str(sw.get("item_id") or "")
                     if iid in items_map:
                         sw["name"] = items_map[iid]
+
+
+TR_COMPONENT_NAMES: Dict[str, str] = {
+    "1055": "Doran'ın Kılıcı",
+    "1054": "Doran'ın Kalkanı",
+    "1056": "Doran'ın Yüzüğü",
+    "3865": "Dünya Atlası",
+    "1101": "Közpençe Yavrusu",
+    "1102": "Yelgezer Yavrusu",
+    "1103": "Yosunboğan Fidanı",
+    "2051": "Muhafız Boynuzu",
+    "3112": "Muhafız Küresi",
+    "3184": "Muhafız Çekici",
+    "3802": "Kayıp Cilt",
+    "2508": "Kader Külleri",
+    "3077": "Tiamat",
+    "3134": "Dişli Kama",
+    "3057": "Pırıltı",
+    "1038": "A.M.K. Kılıcı",
+    "6670": "Öğlen Okçusu",
+    "3067": "Alevcevher",
+    "3108": "Şeytani Külliyat",
+    "3916": "Unutulmuş Küre",
+    "3123": "Celladın Çağrısı",
+    "3076": "Çivili Yelek",
+    "3082": "Nöbetçi Zırhı",
+    "2420": "Arayıcının Kolçakları",
+    "1029": "Dokuma Zırh",
+    "1033": "Büyübozan Pelerin",
+}
+
+COACH_BLUEPRINT_I18N: Dict[str, Dict[str, Any]] = {
+    "tr": {
+        "phases": {
+            "lane_start": "Koridor Başlangıcı & Hayatta Kalma",
+            "first_recall": "İlk Dönüş Bileşeni & Bekletilecek Eşya",
+            "two_item_core": "2-Eşya Çekirdek Patlama & Çizme",
+            "late_breakpoints": "3.+ Slot Kırılma Noktası & Ödül Kuralı",
+        },
+        "verdicts": {
+            "SAFE": "GÜVENLİ MARJ",
+            "CAUTION": "DİKKATLİ TAKAS",
+            "LETHAL_RISK": "TEK KOMBO RİSKİ",
+        },
+        "bp_mr": "Rakipler +{val} ekstra Büyü Direnci (Merkür veya Büyübozan Pelerin) aldığında Hiçlik Değneği (%40), 15 Sabit Büyü Nüfuzunu matematiksel olarak geçer.",
+        "bp_armor": "Hedefin toplam Zırhı {val} değerini aştığında %35 Zırh Delme (Dominik/Serylda), 18 Zırh Deşmeyi matematiksel olarak geçer.",
+        "ahead_rule": "Öndeyken (Ödül Koruma): Kafandaki 1000g Ödülü vermemek için 2 çekirdek eşyanın yanına 3. slotta bir savunma çapası (Zhonya/Ölümün Dansı/Maw) ekle.",
+        "behind_rule": "Gerideyken (Geri Dönüş): 3500g+ lüks duvarları atla; rakip ödüllerini alabilmek için ucuz %Delme ve hasar patlamasına yönel.",
+        "core_rule": "Reaktif lüks eşyalara sapmadan önce 2 proaktif çekirdek eşyanı + Çizmeni tamamla (Çekirdek maliyet: {gold}g).",
+        "sit_on_rule": "İlk dönüşte {recall} ({rg}g) için minyon dalgasını kuleye it. {sit} ({sg}g) alıp TAMAMLAMADAN ÜZERİNDE OTUR (~1900g tasarruf sağla)!",
+        "recall_only_rule": "İlk dönüşte {recall} ({rg}g) alabilmek için topçu dalgasını kuleye it; harcanmamış altınla üste dönme.",
+        "lane_default": "Koridor temposunu kurmak için {starter} ile başla ve {skill} sırasıyla yetenek geliştir.",
+        "survival_lethal": "{opp}, Seviye 6'da tek kombo tehdidi kuruyor ({combo} hasar / {hp} can); erken savunma bileşeni/çizmesi al.",
+        "survival_caution": "{opp} Seviye 6 gücüne ({combo} hasar) karşı dalga mesafeni koru; Kemik Zırh / İksir zamanlamanı dikkatli kullan.",
+        "survival_safe": "{opp} karşısında Seviye 6'da +{margin} can güvenlik marjın var; doğrudan çekirdek eşyana odaklan.",
+    },
+    "en": {
+        "phases": {
+            "lane_start": "Lane Start & Survival Setup",
+            "first_recall": "First Recall Component & Sit-On Counter",
+            "two_item_core": "2-Item Proactive Core & Boot Timing",
+            "late_breakpoints": "Slot 3+ Breakpoints & Bounty Rules",
+        },
+        "verdicts": {"SAFE": "SAFE MARGIN", "CAUTION": "CAREFUL TRADES", "LETHAL_RISK": "LETHAL RISK"},
+    },
+    "de": {
+        "phases": {
+            "lane_start": "Lane-Start & Überleben",
+            "first_recall": "Erster Rückruf & Komponenten-Stopp",
+            "two_item_core": "2-Item-Kern & Schuhe",
+            "late_breakpoints": "Slot 3+ Breakpoints & Kopfgeld",
+        },
+        "verdicts": {"SAFE": "SICHER", "CAUTION": "VORSICHT", "LETHAL_RISK": "ALL-IN-GEFAHR"},
+    },
+    "es": {
+        "phases": {
+            "lane_start": "Inicio de Línea y Supervivencia",
+            "first_recall": "Primer Regreso y Componente",
+            "two_item_core": "Núcleo de 2 Objetos y Botas",
+            "late_breakpoints": "Slot 3+ Umbrales y Recompensa",
+        },
+        "verdicts": {"SAFE": "SEGURO", "CAUTION": "PRECAUCIÓN", "LETHAL_RISK": "RIESGO LETAL"},
+    },
+    "fr": {
+        "phases": {
+            "lane_start": "Début de Ligne & Survie",
+            "first_recall": "Premier Rappel & Composant",
+            "two_item_core": "Cœur à 2 Objets & Bottes",
+            "late_breakpoints": "Slot 3+ Seuils & Prime",
+        },
+        "verdicts": {"SAFE": "SÛR", "CAUTION": "PRUDENCE", "LETHAL_RISK": "RISQUE LÉTAL"},
+    },
+    "it": {
+        "phases": {
+            "lane_start": "Inizio Corsia & Sopravvivenza",
+            "first_recall": "Primo Ritorno & Componente",
+            "two_item_core": "Core a 2 Oggetti & Stivali",
+            "late_breakpoints": "Slot 3+ Soglie & Taglia",
+        },
+        "verdicts": {"SAFE": "SICURO", "CAUTION": "CAUTELA", "LETHAL_RISK": "RISCHIO LETALE"},
+    },
+    "pt": {
+        "phases": {
+            "lane_start": "Início de Rota & Sobrevivência",
+            "first_recall": "Primeiro Recall & Componente",
+            "two_item_core": "Núcleo de 2 Itens & Botas",
+            "late_breakpoints": "Slot 3+ Limiares & Recompensa",
+        },
+        "verdicts": {"SAFE": "SEGURO", "CAUTION": "ATENÇÃO", "LETHAL_RISK": "RISCO LETAL"},
+    },
+    "pl": {
+        "phases": {
+            "lane_start": "Start Alei i Przeżycie",
+            "first_recall": "Pierwszy Powrót i Składnik",
+            "two_item_core": "Rdzeń 2 Przedmiotów i Buty",
+            "late_breakpoints": "Slot 3+ Progi i Nagroda",
+        },
+        "verdicts": {"SAFE": "BEZPIECZNIE", "CAUTION": "OSTROŻNIE", "LETHAL_RISK": "RYZYKO ZGONU"},
+    },
+    "ru": {
+        "phases": {
+            "lane_start": "Старт линии и выживание",
+            "first_recall": "Первый возврат и компонент",
+            "two_item_core": "Ядро из 2 предметов и ботинки",
+            "late_breakpoints": "Слот 3+ Пороги и награда",
+        },
+        "verdicts": {"SAFE": "БЕЗОПАСНО", "CAUTION": "ОСТОРОЖНО", "LETHAL_RISK": "РИСК СМЕРТИ"},
+    },
+    "cs": {
+        "phases": {
+            "lane_start": "Start linky a přežití",
+            "first_recall": "První návrat a komponenta",
+            "two_item_core": "2-item jádro a boty",
+            "late_breakpoints": "Slot 3+ prahy a odměna",
+        },
+        "verdicts": {"SAFE": "BEZPEČNÉ", "CAUTION": "POZOR", "LETHAL_RISK": "RIZIKO ZABITÍ"},
+    },
+    "el": {
+        "phases": {
+            "lane_start": "Αρχή Λωρίδας & Επιβίωση",
+            "first_recall": "Πρώτη Επιστροφή & Εξάρτημα",
+            "two_item_core": "Πυρήνας 2 Αντικειμένων",
+            "late_breakpoints": "Slot 3+ Όρια & Bounty",
+        },
+        "verdicts": {"SAFE": "ΑΣΦΑΛΕΣ", "CAUTION": "ΠΡΟΣΟΧΗ", "LETHAL_RISK": "ΚΙΝΔΥΝΟΣ"},
+    },
+    "hu": {
+        "phases": {
+            "lane_start": "Ösvénykezdés és Túlélés",
+            "first_recall": "Első Hazatérés és Komponens",
+            "two_item_core": "2-Tárgyas Mag és Csizma",
+            "late_breakpoints": "3.+ Hely Küszöbök",
+        },
+        "verdicts": {"SAFE": "BIZTONSÁGOS", "CAUTION": "ÓVATOSAN", "LETHAL_RISK": "HALÁLOS KOCKÁZAT"},
+    },
+    "ro": {
+        "phases": {
+            "lane_start": "Start Culoar & Supraviețuire",
+            "first_recall": "Prima Întoarcere & Componentă",
+            "two_item_core": "Nucleu 2 Obiecte & Cizme",
+            "late_breakpoints": "Slot 3+ Praguri & Recompensă",
+        },
+        "verdicts": {"SAFE": "SIGUR", "CAUTION": "ATENȚIE", "LETHAL_RISK": "RISC LETAL"},
+    },
+    "ar": {
+        "phases": {
+            "lane_start": "بداية المسار والبقاء",
+            "first_recall": "العودة الأولى والمكون الوقائي",
+            "two_item_core": "نواة عنصرين والحذاء",
+            "late_breakpoints": "نقاط التحول وحماية المكافأة",
+        },
+        "verdicts": {"SAFE": "هامش آمن", "CAUTION": "تداول بحذر", "LETHAL_RISK": "خطر القتل الفوري"},
+    },
+    "ja": {
+        "phases": {
+            "lane_start": "レーン開始・生存準備",
+            "first_recall": "初回リコール＆止め置き素材",
+            "two_item_core": "2コア完成＆ブーツ",
+            "late_breakpoints": "3枠目以降の貫通閾値",
+        },
+        "verdicts": {"SAFE": "安全圏", "CAUTION": "慎重に", "LETHAL_RISK": "キル圏内"},
+    },
+    "ko": {
+        "phases": {
+            "lane_start": "라인 시작 & 생존 세팅",
+            "first_recall": "첫 귀환 코어 재료 & 하위템 유지",
+            "two_item_core": "2코어 완성 & 장화 타이밍",
+            "late_breakpoints": "3코어 이후 관통 분기점",
+        },
+        "verdicts": {"SAFE": "안전 구간", "CAUTION": "교전 주의", "LETHAL_RISK": "원콤 위험"},
+    },
+    "zh-TW": {
+        "phases": {
+            "lane_start": "對線開局與生存配置",
+            "first_recall": "首次回補與過渡散件",
+            "two_item_core": "兩件核心與鞋子節奏",
+            "late_breakpoints": "第三件穿透門檻與賞金保護",
+        },
+        "verdicts": {"SAFE": "安全空間", "CAUTION": "謹慎換血", "LETHAL_RISK": "斬殺風險"},
+    },
+    "th": {
+        "phases": {
+            "lane_start": "เริ่มเลน & เอาตัวรอด",
+            "first_recall": "กลับบ้านครั้งแรก & ชิ้นส่วนแก้ทาง",
+            "two_item_core": "2 ไอเทมหลัก & รองเท้า",
+            "late_breakpoints": "จุดตัดเจาะเกราะ & รักษาค่าหัว",
+        },
+        "verdicts": {"SAFE": "ปลอดภัย", "CAUTION": "ระวังเทรด", "LETHAL_RISK": "เสี่ยงโดนเบิร์สต์"},
+    },
+    "vi": {
+        "phases": {
+            "lane_start": "Khởi Đầu & Sinh Tồn",
+            "first_recall": "Về Nhà Đầu & Mảnh Giữ Nguyên",
+            "two_item_core": "Lõi 2 Trang Bị & Giày",
+            "late_breakpoints": "Ngưỡng Xuyên & Bảo Vệ Tiền Thưởng",
+        },
+        "verdicts": {"SAFE": "AN TOÀN", "CAUTION": "CẨN TRỌNG", "LETHAL_RISK": "NGUY HIỂM"},
+    },
+    "id": {
+        "phases": {
+            "lane_start": "Awal Lane & Bertahan",
+            "first_recall": "Recall Pertama & Komponen",
+            "two_item_core": "Core 2 Item & Sepatu",
+            "late_breakpoints": "Batas Penetrasi & Bounty",
+        },
+        "verdicts": {"SAFE": "AMAN", "CAUTION": "HATI-HATI", "LETHAL_RISK": "RISIKO BURST"},
+    },
+}
+
+TR_COACH_TIP_REPLACEMENTS: List[Tuple[str, str]] = [
+    ("After 1st core component or early vs. stun/root heavy lanes.", "1. çekirdek bileşenden sonra veya ağır sersemletme/sabitleme koridorlarına karşı erken al."),
+    ("Shortens stuns, roots, and slows (has 0% effect on knockups/suppression).", "Sersemletme ve sabitlemeleri kısaltır (Havaya Savurma ve Sindirmeye %0 etkilidir)."),
+    ("Do not buy Mercury's Treads solely for Knockup champs (Malphite/Yasuo/Vi).", "Sırf Havaya Savurma (Malphite/Yasuo/Vi) var diye Merkür'ün Adımları alma; etkisi sıfırdır."),
+    ("Early in lane against AD assassins or auto-attack carries.", "AD suikastçılara veya düz vuruş odaklı taşıyıcılara karşı koridorda erken al."),
+    ("Cuts basic attack damage directly; pair with Cloth Armor to survive Lv6 all-ins.", "Düz vuruş hasarını doğrudan kırpar; Seviye 6 all-in'de hayatta kalmak için kullan."),
+    ("Do not delay boots past your 1st item against heavy roaming lanes.", "Çok gezen (roam) rakiplere karşı çizmeyi 1. eşyanın sonrasına bırakma."),
+    ("Usually right after your 1st completed legendary item (or earlier for lane spacing).", "Genellikle 1. tam eşyadan hemen sonra (veya koridor mesafesi gerekiyorsa daha erken) al."),
+    ("Leverage extra move speed to sync wave crashes with river rotations.", "Ek hareket hızıyla dalga itme ve nehir rotasyonlarını senkronize et."),
+    ("Do not upgrade Tier-2 boots before securing your 1st waveclear/mana component.", "İlk dalga temizleme/mana bileşenini almadan 2. aşama çizmeyi bitirme."),
+    ("2nd slot vs. burst assassins, or 3rd slot when ahead to protect your Shutdown Bounty.", "Suikastçılara karşı 2. slotta veya öndeyken 1000g Ödülünü korumak için 3. slotta al."),
+    ("Use Stasis proactively before lethal damage or key ultimates land, not at 5% HP.", "Canın %5'e inince değil, ölümcül kombo veya ulti tam düşerken proaktif bas."),
+    ("Never rush full Zhonya's 1st item on mana mages; sit on Armguard after Lost Chapter.", "Mana kullanan büyücülerde 1. eşyadan tam Zhonya bitirme; Kayıp Cilt + Kolçak ile devam et."),
+    ("1st or 2nd support item against heavy AoE burst compositions.", "Rakibin yoğun alan hasarı patlamasına karşı 1. veya 2. destek eşyası olarak al."),
+    ("Activate Devotion shield 0.5s before enemy AoE ultimates hit your team.", "Kalkanı takımının canı bitince değil, rakip alan hasarı ultisi düşmeden 0.5 sn önce bas."),
+    ("Do not wait until carries drop below 15% HP to press Locket.", "Broş'u taşıyıcıların canı %15'in altına düşene kadar bekletme."),
+    ("1st/2nd support slot when one pick CC spell (Ashe/Leona/Morgana R) threatens your carry.", "Taşıyıcını tekli yakalama büyüsü (Ashe/Leona/Morgana) tehdit ediyorsa 1./2. slotta al."),
+    ("Hold Purify exclusively for the lethal stun/root on your primary win-condition carry.", "Aktifi sadece ana taşıyıcına gelen ölümcül sersemletmeyi anında silmek için sakla."),
+    ("Do not waste Mikael's on minor slows or non-cleanseable knockups.", "Mikael'i basit yavaşlatmalara veya temizlenemeyen havaya savurmalara harcama."),
+    ("3rd slot once enemies pass ~85 Armor or ~55 MR (where %Pen beats flat pen).", "Rakipler ~85 Zırh veya ~55 Büyü Direncini geçtiğinde 3. slotta mutlaka al."),
+    ("Focus front-to-back targets cleanly; %Pen applies before your flat Lethality/Magic Pen.", "Ön saftan arkaya güvenle vur; %Delme hesabı düz nüfuzdan önce uygulanır."),
+    ("Do not keep stacking flat lethality/magic pen when enemies buy defensive components.", "Rakip savunma bileşeni almışken düz zırh deşme/sabit nüfuz yığmaya devam etme."),
+    ("Sit on the 800g component early and upgrade to the full item only at Slot 4–5.", "Erken oyunda 800g'lik ara bileşenin üzerinde otur; tam eşyayı ancak 4.–5. slotta bitir."),
+    ("Apply Grievous Wounds right as enemy drain/heal ultimates activate.", "Ağır Yara etkisini rakip iyileşme/can çalma açtığı an aktif tut."),
+    ("Never complete full Morellonomicon or Thornmail 1st/2nd; the 1900g upgrade delays your core.", "1. veya 2. sıradan asla tam Morello/Çivili Zırh bitirme; 1900g fark çekirdek eşyanı geciktirir."),
+    ("1st core spike (start with Sheen 900g for short-trade lane dominance).", "1. çekirdek eşya (kısa takas üstünlüğü için ilk dönüşte 900g Pırıltı ile başla)."),
+    ("Space spells ~1.5s apart and weave an auto-attack between casts for multiple Spellblade procs.", "Yetenekleri ~1.5 sn arayla kullanıp araya düz vuruş sıkıştırarak pasifi defalarca tetikle."),
+    ("Do not mash Q+W+E simultaneously and lose 2 extra Spellblade procs.", "Tüm yeteneklere aynı anda basıp fazladan 2 Pırıltı vuruşunu çöpe atma."),
+    ("2nd or 3rd armor slot whenever the enemy drafts 2+ critical-strike threats.", "Rakipte 2 veya daha fazla kritik vuruş tehdidi varsa 2./3. zırh slotunda al."),
+    ("Pop Humility slow right after engaging or peeling crit carries.", "Aktif yavaşlatmayı çatışmaya girerken veya kritik taşıyıcıları tutarken kullan."),
+    ("Do not skip Randuin's for generic armor against double-crit comps.", "Çift kritik taşıyıcıya karşı Randuin yerine sıradan zırh eşyası tercih etme."),
+    ("3rd slot when ahead (protects Shutdown Bounty) or 2nd/3rd against dive burst.", "Öndeyken 3. slotta (Ödül korumak için) veya dalışçı patlamasına karşı 2./3. slotta al."),
+    ("Play aggressively inside Lifeline/Stasis windows without risking a 1000g throw.", "Kalkan/Zhonya pencereni bilerek oyna; rakibe 1000g Ödül verme riskini sıfırla."),
+    ("Do not greed full glass-cannon at 6/0; one death hands over your entire lead.", "6/0 öndeyken tam cam top gitme; tek hata bütün altın farkını rakibe verir."),
+    ("Push waves fast on spawn to unlock clean recalls and river roams.", "Dalgaları hızlı iterek temiz üs dönüşleri ve nehir rotasyonları aç."),
+    ("Do not skip mana components and get shoved under turret by roaming opponents.", "Mana bileşenini atlayıp kule altında hapsolarak rakibin gezmesine izin verme."),
+    ("Forces lethal thresholds against both carries and bruised frontliners.", "Hem taşıyıcıları hem dövüşçüleri tek rotasyonda eritme eşiğini açar."),
+    ("Avoid forcing 1200g+ components while far behind and starved of inventory slots.", "Çok gerideyken ve çanta doluyken 1200g+ tek parça bileşenlere kilitlenme."),
+    ("Play around this completed item spike on dragon/voidgrub timers.", "Bu eşya tamamlandığı an Ejder/Hiçlik Kurtçukları etrafında savaş ara."),
+    ("Do not recall with unspent gold while missing a full wave under turret.", "Minyon dalgasını kuleye itmeden cebindeki altınla erken üsse dönme."),
+]
+_TR_TIP_EXACT = dict(TR_COACH_TIP_REPLACEMENTS)
+
+
+def _translate_tip_tr(tip: Dict[str, str]) -> Dict[str, str]:
+    out = dict(tip)
+    for k in ("when_to_buy", "how_to_use", "mistake_to_avoid"):
+        val = out.get(k, "")
+        if val in _TR_TIP_EXACT:
+            out[k] = _TR_TIP_EXACT[val]
+        elif val.startswith("Slot ") and "rush (build Lost Chapter" in val:
+            slot_num = val.split()[1]
+            out[k] = f"{slot_num}. slotta önceliklendir (koridor temposu için ilk dönüşte Kayıp Cilt/Mana al)."
+        elif val.startswith("Slot ") and "capstone once you already" in val:
+            slot_num = val.split()[1]
+            out[k] = f"Çarpan tabanını kurduktan sonra {slot_num}. slotta güç patlaması olarak al."
+        elif val.startswith("Recommended at Buy Order #"):
+            out[k] = "Belirtilen satın alma sırasındaki çekirdek güç eşiğinde tamamla."
+    return out
+
+
+def _localize_coach_blueprint(
+    out: Dict[str, Any],
+    bkey: str,
+    items_map: Dict[str, str],
+    champs_map: Dict[str, Any],
+    runes_map: Dict[str, str],
+) -> None:
+    """Localizes coach_blueprint phases, matchup survival summaries, breakpoints, and per-item coach_tip cards."""
+    bundle = COACH_BLUEPRINT_I18N.get(bkey, COACH_BLUEPRINT_I18N["en"])
+    phase_titles = bundle.get("phases", {})
+    verdicts = bundle.get("verdicts", {})
+
+    for var in out.get("variations") or []:
+        for it in var.get("items") or []:
+            tip = it.get("coach_tip")
+            if isinstance(tip, dict) and bkey == "tr":
+                it["coach_tip"] = _translate_tip_tr(tip)
+
+    cb = out.get("coach_blueprint")
+    if not isinstance(cb, dict):
+        return
+
+    if bkey == "tr":
+        cards = cb.get("item_coach_cards")
+        if isinstance(cards, dict):
+            cb["item_coach_cards"] = {k: _translate_tip_tr(v) for k, v in cards.items() if isinstance(v, dict)}
+
+    ma = cb.get("matchup_analysis")
+    if isinstance(ma, dict):
+        okey = str(ma.get("opponent_key") or "")
+        if okey and okey in champs_map:
+            ma["opponent_name"] = champs_map[okey].get("name", ma.get("opponent_name"))
+        vcode = str(ma.get("survival_verdict") or "")
+        if vcode in verdicts:
+            ma["survival_verdict_label"] = verdicts[vcode]
+        if bkey == "tr":
+            oname = ma.get("opponent_name") or okey
+            if vcode == "LETHAL_RISK":
+                ma["lane_rule"] = bundle["survival_lethal"].format(
+                    opp=oname,
+                    combo=round(float(ma.get("enemy_lvl6_combo", 0))),
+                    hp=round(float(ma.get("my_lvl6_hp", 0))),
+                )
+            elif vcode == "CAUTION":
+                ma["lane_rule"] = bundle["survival_caution"].format(
+                    opp=oname,
+                    combo=round(float(ma.get("enemy_lvl6_combo", 0))),
+                )
+            else:
+                ma["lane_rule"] = bundle["survival_safe"].format(
+                    opp=oname,
+                    margin=round(float(ma.get("survival_margin_lvl6", 0))),
+                )
+
+    bp = cb.get("penetration_breakpoint")
+    if isinstance(bp, dict) and bkey == "tr":
+        val = round(float(bp.get("threshold", 40)))
+        bp["note"] = bundle["bp_mr"].format(val=val) if bp.get("stat") == "MR" else bundle["bp_armor"].format(val=val)
+
+    def _loc_item_name(it_dict: Optional[Dict[str, Any]]) -> None:
+        if not isinstance(it_dict, dict):
+            return
+        iid = str(it_dict.get("item_id") or "")
+        if bkey == "tr" and iid in TR_COMPONENT_NAMES:
+            it_dict["name"] = TR_COMPONENT_NAMES[iid]
+        elif iid in items_map:
+            it_dict["name"] = items_map[iid]
+
+    for ph in cb.get("phases") or []:
+        pkey = str(ph.get("phase_key") or "")
+        if pkey in phase_titles:
+            ph["title"] = phase_titles[pkey]
+        for it in ph.get("items") or []:
+            _loc_item_name(it)
+        _loc_item_name(ph.get("sit_on_component"))
+
+        hr = ph.get("highlight_rune")
+        if isinstance(hr, dict) and str(hr.get("key") or "") in runes_map:
+            hr["name"] = runes_map[str(hr["key"])]
+
+        if bkey == "tr":
+            if pkey == "lane_start":
+                if isinstance(ma, dict) and ma.get("lane_rule"):
+                    ph["tactical_rule"] = ma["lane_rule"]
+                else:
+                    lp = out.get("lane_plan") or {}
+                    ph["tactical_rule"] = bundle["lane_default"].format(
+                        starter=lp.get("starter_name", "Başlangıç Eşyası"),
+                        skill=lp.get("skill_order", "Q > E > W"),
+                    )
+            elif pkey == "first_recall":
+                ph_items = ph.get("items") or []
+                rec = ph_items[0] if ph_items else {"name": "Çekirdek Bileşen", "gold_total": 1200}
+                sit = ph.get("sit_on_component")
+                if isinstance(sit, dict):
+                    ph["tactical_rule"] = bundle["sit_on_rule"].format(
+                        recall=rec.get("name"),
+                        rg=rec.get("gold_total", 1200),
+                        sit=sit.get("name"),
+                        sg=sit.get("gold_total", 800),
+                    )
+                else:
+                    ph["tactical_rule"] = bundle["recall_only_rule"].format(
+                        recall=rec.get("name"),
+                        rg=rec.get("gold_total", 1200),
+                    )
+            elif pkey == "two_item_core":
+                core_gold = sum(int(i.get("gold_total", 0)) for i in (ph.get("items") or []) if not i.get("is_boot"))
+                ph["tactical_rule"] = bundle["core_rule"].format(gold=core_gold)
+            elif pkey == "late_breakpoints":
+                skey = ph.get("state_rule_key")
+                if skey == "ahead_bounty_protect":
+                    ph["tactical_rule"] = bundle["ahead_rule"]
+                elif skey == "behind_comeback":
+                    ph["tactical_rule"] = bundle["behind_rule"]
+                elif isinstance(bp, dict) and bp.get("note"):
+                    ph["tactical_rule"] = bp["note"]

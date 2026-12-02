@@ -360,12 +360,16 @@ def build_lane_starter_plan(
     role: str,
     game_map: str,
     patch_version: Optional[str] = None,
+    match_context: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Builds official LoL starting item, skill max order, and mode-accurate recall guidance."""
     subclass = str(profile.get("subclass") or "")
     dmg_type = str(profile.get("damage_type") or ("magic" if profile.get("is_ap_user") and not profile.get("is_ad_user") else "physical"))
     skill_order = str(profile.get("skill_order") or "Q > E > W")
     is_aram_family = game_map in ("aram", "aram_mayhem")
+    threats = set((match_context or {}).get("enemy_threats") or [])
+    opp_traits = (match_context or {}).get("opponent_traits") or {}
+    facing_poke = ("poke_siege" in threats) or bool(opp_traits.get("is_ranged_poke"))
 
     if is_aram_family:
         if subclass in ("vanguard_tank", "engage_tank_support"):
@@ -383,6 +387,8 @@ def build_lane_starter_plan(
             starter_id, starter_name = "1103", "Mosstomper Seedling"
     elif role == "support":
         starter_id, starter_name = "3865", "World Atlas"
+    elif profile.get("is_melee") and facing_poke:
+        starter_id, starter_name = "1054", "Doran's Shield"
     elif subclass in ("vanguard_tank", "juggernaut"):
         starter_id, starter_name = "1054", "Doran's Shield"
     elif dmg_type == "magic" and champion_key != "Katarina":
